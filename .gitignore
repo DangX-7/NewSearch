@@ -1,0 +1,19 @@
+# 密钥与本地配置（绝不提交）
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# 数据（数据库文件不提交）
+data/*.db
+data/*.sqlite3
+
+# 其他
+.DS_Store
+
+# 日志文件
+*.log

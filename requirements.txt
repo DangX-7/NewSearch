@@ -1,0 +1,8 @@
+# Project dependencies (Phase 0: keyword search + DeepSeek generation)
+# Install: py -m pip install -r requirements.txt -i https://pypi.org/simple
+fastapi
+uvicorn[standard]
+requests
+beautifulsoup4
+python-dotenv
+openai

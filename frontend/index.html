@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NewSearch</title>
+<style>
+  /* ===== 黑白配色（可切换深色/浅色） ===== */
+  :root {
+    --bg: #ffffff;
+    --text: #111111;
+    --text2: #888888;
+    --line: #e0e0e0;
+    --btn-bg: #111111;
+    --btn-text: #ffffff;
+    --bubble: #f0f0f0;
+    --hover: #f5f5f5;
+    --active: #ececec;
+  }
+  body.dark {
+    --bg: #1a1a1a;
+    --text: #eeeeee;
+    --text2: #999999;
+    --line: #333333;
+    --btn-bg: #ffffff;
+    --btn-text: #111111;
+    --bubble: #2a2a2a;
+    --hover: #242424;
+    --active: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  .hidden { display: none !important; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Microsoft YaHei", "微软雅黑", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+  }
+  .app { display: flex; height: 100vh; --sidebar-w: 260px; }
+
+  /* ===== 左侧栏 ===== */
+  .sidebar {
+    width: var(--sidebar-w); flex-shrink: 0;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    transition: width .25s ease;
+  }
+  /* 内层固定宽度：收起时内容不压缩，只是被外层裁剪掉 */
+  .sidebar-inner {
+    width: var(--sidebar-w); flex-shrink: 0;
+    display: flex; flex-direction: column;
+  }
+  /* 拖动缩放时关闭过渡，避免拖起来有延迟感 */
+  .sidebar.resizing { transition: none !important; }
+  .sidebar-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 10px 12px 16px; border-bottom: 1px solid var(--line);
+  }
+  .sidebar-head .logo { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .logo-icon { width: 24px; height: 24px; flex-shrink: 0; display: block; }
+  .collapse-btn {
+    width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--text);
+    font-size: 15px; display: flex; align-items: center; justify-content: center;
+  }
+  .collapse-btn:hover { background: var(--hover); }
+  .new-chat {
+    margin: 14px 14px 6px; padding: 10px; font-size: 14px;
+    background: var(--btn-bg); color: var(--btn-text);
+    border: 1px solid var(--btn-bg); border-radius: 8px; cursor: pointer;
+  }
+  .new-chat:hover { opacity: .85; }
+
+  .history { flex: 1; overflow-y: auto; padding: 4px 10px 10px; }
+  .history-title { font-size: 12px; color: var(--text2); padding: 10px 6px 4px; }
+  .history-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; color: var(--text);
+  }
+  .history-item .item-title {
+    flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .history-item .item-del {
+    flex-shrink: 0; margin-left: 6px; width: 20px; height: 20px;
+    border: none; background: transparent; color: var(--text2); cursor: pointer;
+    font-size: 16px; line-height: 1; border-radius: 4px;
+    display: none; align-items: center; justify-content: center;
+  }
+  .history-item:hover .item-del { display: flex; }
+  .history-item .item-del:hover { color: var(--text); background: var(--line); }
+  .history-item:hover { background: var(--hover); }
+  .history-item.active { background: var(--active); }
+
+  /* 右上角的主题切换（小图标 + 滑出菜单） */
+  .theme-area { position: fixed; top: 14px; right: 16px; z-index: 20; }
+  .theme-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .theme-icon:hover { background: var(--hover); }
+  .theme-menu {
+    position: absolute; top: 44px; right: 0; min-width: 150px; padding: 6px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .15);
+    opacity: 0; transform: translateY(-8px); pointer-events: none;
+    transition: opacity .15s, transform .15s;
+  }
+  .theme-menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .theme-option {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; padding: 8px 10px; font-size: 14px;
+    background: transparent; color: var(--text); border: none; border-radius: 6px;
+    cursor: pointer; text-align: left;
+  }
+  .theme-option .opt-icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .theme-option .opt-text { flex: 1; text-align: left; }
+  .theme-option:hover { background: var(--hover); }
+  .theme-option .check { visibility: hidden; }
+  .theme-option.active .check { visibility: visible; }
+
+  /* ===== 拖动伸缩的分隔条 ===== */
+  .resize-handle {
+    width: 5px; flex-shrink: 0; cursor: col-resize;
+    background: transparent; transition: background .15s;
+  }
+  .resize-handle:hover { background: var(--line); }
+
+  /* 折叠状态：侧栏平滑滑入收起，分隔条隐藏 */
+  .app.collapsed .sidebar { width: 0; border-right: none; }
+  .app.collapsed .resize-handle { display: none; }
+
+  /* 折叠后浮在左上角的"展开"按钮 */
+  .expand-btn {
+    position: fixed; top: 10px; left: 10px; z-index: 10;
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  }
+  .app.collapsed .expand-btn { opacity: 1; pointer-events: auto; }
+
+  /* ===== 右侧主区 ===== */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .chat { flex: 1; overflow-y: auto; }
+  .chat-inner { max-width: 760px; margin: 0 auto; padding: 24px 20px; }
+
+  #welcome { text-align: center; padding-top: 28vh; }
+  #welcome .brand { font-size: 34px; font-weight: 600; letter-spacing: 1px; }
+  #welcome .input-box { max-width: 720px; margin: 28px auto 0; }
+
+  .msg { margin-bottom: 22px; }
+  .msg.user {
+    max-width: 85%; margin-left: auto; width: fit-content;
+    background: var(--bubble); border-radius: 16px; padding: 10px 16px;
+  }
+  .msg.assistant .answer p { margin: 8px 0; }
+  .msg.assistant .answer ul { margin: 8px 0 8px 22px; }
+  .msg.assistant .answer li { margin: 4px 0; }
+  .sources { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .sources .src-title { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .sources a { display: inline-block; margin: 2px 8px 2px 0; font-size: 14px; color: var(--text); text-decoration: underline; }
+
+  /* 多个导师时用结构化卡片网格展示 */
+  .cards {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px; margin-top: 14px;
+  }
+  /* 折叠状态：只露出约两行，其余用"展开"按钮显示 */
+  .cards.collapsed { max-height: 300px; overflow: hidden; }
+  .cards-toggle {
+    display: block; margin: 12px auto 0; padding: 8px 18px; font-size: 14px;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  }
+  .cards-toggle:hover { background: var(--hover); }
+
+  /* ===== 导师对比 ===== */
+  .compare-bar {
+    position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
+    padding: 10px 22px; font-size: 14px; z-index: 15;
+    background: var(--btn-bg); color: var(--btn-text);
+    border: 1px solid var(--btn-bg); border-radius: 999px; cursor: pointer;
+  }
+  .compare-bar:hover { opacity: .85; }
+  .compare-modal {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(0, 0, 0, .5);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .compare-box {
+    width: min(92vw, 920px); max-height: 85vh; overflow: auto;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .compare-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-weight: 600; }
+  .compare-close {
+    width: 28px; height: 28px; border: 1px solid var(--line);
+    background: transparent; color: var(--text); border-radius: 6px; cursor: pointer;
+    font-size: 16px; line-height: 1;
+  }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .cmp-table th, .cmp-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+  .cmp-table th { background: var(--hover); font-weight: 600; white-space: nowrap; }
+  .cmp-table td:first-child { white-space: nowrap; color: var(--text2); font-weight: 600; }
+
+  /* ===== 浏览（方向/画像/相似） ===== */
+  .browse-btn {
+    margin: 0 14px 6px; padding: 8px; font-size: 14px;
+    background: transparent; color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+  }
+  .browse-btn:hover { background: var(--hover); }
+  .browse-modal { position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; }
+  .browse-box { width: min(92vw, 760px); max-height: 80vh; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; }
+  .browse-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .browse-tabs { display: flex; gap: 6px; }
+  .btab { padding: 6px 14px; font-size: 14px; background: transparent; color: var(--text2); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+  .btab.active { color: var(--text); border-color: var(--text); }
+  .browse-close { width: 28px; height: 28px; border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 6px; cursor: pointer; font-size: 16px; }
+  .browse-body { padding: 16px; overflow-y: auto; }
+  .dir-group { margin-bottom: 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .dir-group .dir-name { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .dir-group .dir-name:hover { background: var(--hover, rgba(127,127,127,.08)); }
+  .dir-group .dir-caret { display: inline-block; width: 12px; color: var(--text2); font-size: 12px; }
+  .dir-group .dir-count { color: var(--text2); font-size: 12px; font-weight: 400; }
+  .dir-group .dir-cards { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .dir-group .dir-intro { padding: 10px 12px; font-size: 13px; color: var(--text2); background: var(--hover, rgba(127,127,127,.06)); border-left: 2px solid var(--line); border-radius: 6px; }
+  .dirt-card { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .dirt-card .tcard-head { display: flex; align-items: baseline; gap: 8px; }
+  .dirt-card .tcard-name { font-weight: 600; font-size: 14px; }
+  .dirt-card .tcard-title { color: var(--text2); font-size: 12px; }
+  .dirt-card .tcard-dir { font-size: 13px; margin-top: 4px; }
+  .dirt-card .tcard-intro { color: var(--text2); font-size: 12px; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .dirt-card .tcard-link { font-size: 12px; color: var(--text2); text-decoration: none; margin-top: 4px; display: inline-block; }
+  .dirt-card .tcard-link:hover { color: var(--text); }
+  .rec-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .rec-form input { flex: 1; min-width: 160px; padding: 8px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+  .rec-form select { padding: 8px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+  .rec-form button { padding: 8px 16px; font-size: 14px; background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-bg); border-radius: 8px; cursor: pointer; }
+  .rec-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+  .rec-item .r-name { font-weight: 600; }
+  .rec-item .r-meta { color: var(--text2); font-size: 13px; }
+  .rec-item .r-reason { font-size: 13px; margin-top: 4px; }
+  .tcard {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    background: var(--bg); color: var(--text); text-decoration: none;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .tcard:hover { border-color: var(--text); }
+  .tcard-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tcard-name { font-weight: 600; font-size: 16px; }
+  .tcard-badge {
+    font-size: 12px; color: var(--text2); padding: 2px 8px;
+    border: 1px solid var(--line); border-radius: 999px; flex-shrink: 0;
+  }
+  .tcard-dir {
+    font-size: 13px; color: var(--text); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .tcard-dir .label { color: var(--text2); margin-right: 4px; }
+  .tcard-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--text2);
+    border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px;
+  }
+  .tcard-foot a { color: var(--text2); text-decoration: none; }
+  .tcard-foot a:hover { text-decoration: underline; }
+  .tcard-cmp { display: none; align-items: center; gap: 4px; cursor: pointer; color: var(--text2); }
+  .tcard:hover .tcard-cmp { display: flex; }
+  .tcard:has(.cmp-check:checked) .tcard-cmp { display: flex; }
+  .tcard-cmp input { cursor: pointer; accent-color: var(--text); }
+  .fav-btn { font-size: 15px; line-height: 1; background: transparent; border: none; cursor: pointer; color: var(--text2); padding: 0 2px; }
+  .fav-btn.on { color: var(--text); }
+  .fav-btn:hover { transform: scale(1.15); }
+  .tcard-act { font-size: 12px; color: var(--text2); background: transparent; border: none; cursor: pointer; padding: 0; }
+  .tcard-act:hover { color: var(--text); text-decoration: underline; }
+  .typing { color: var(--text2); font-size: 14px; }
+
+  /* ===== 候选名单 & 套磁信弹窗 ===== */
+  .modal-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+  .modal-row .fav-name { font-weight: 600; }
+  .modal-row .fav-name:hover { text-decoration: underline; }
+  .modal-row .fav-meta { color: var(--text2); font-size: 12px; flex: 1; }
+  .modal-row select.note { padding: 4px 8px; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+  .modal-row .fav-del { background: transparent; border: none; color: var(--text2); cursor: pointer; font-size: 16px; }
+  .modal-row .fav-del:hover { color: var(--text); }
+  .fav-empty { color: var(--text2); font-size: 13px; }
+  .email-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .email-form input, .email-form select { padding: 8px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+  .email-form button { padding: 8px 16px; font-size: 14px; background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-bg); border-radius: 8px; cursor: pointer; align-self: flex-start; }
+  .email-draft { white-space: pre-wrap; font-size: 14px; line-height: 1.7; padding: 12px; border: 1px solid var(--line); border-radius: 8px; max-height: 300px; overflow: auto; }
+  .email-tips { font-size: 12px; color: var(--text2); margin-top: 10px; line-height: 1.6; }
+
+  .composer { border-top: 1px solid var(--line); padding: 12px 20px 10px; background: var(--bg); }
+  .composer-inner { max-width: 720px; margin: 0 auto; }
+  .input-box {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--line); border-radius: 18px; padding: 12px 12px 12px 20px;
+  }
+  .input-box:focus-within { border-color: var(--text); }
+  .input-box input {
+    flex: 1; border: none; outline: none; font-size: 16px;
+    background: transparent; color: var(--text); padding: 10px 0;
+  }
+  .send {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border: 1px solid var(--btn-bg); border-radius: 50%; cursor: pointer;
+    background: var(--btn-bg); color: var(--btn-text);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .send:hover { opacity: .85; }
+  .send:disabled { opacity: .4; cursor: not-allowed; }
+  .disclaimer { text-align: center; color: var(--text2); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- 左侧栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-inner" id="sidebarInner">
+    <div class="sidebar-head">
+      <div class="logo">
+        <img class="logo-icon" src="/logo.png" alt="NewSearch" />
+        <span>NewSearch</span>
+      </div>
+      <button class="collapse-btn" id="collapseBtn" title="收起侧栏">«</button>
+    </div>
+    <button class="new-chat" id="newChat">＋ 新建对话</button>
+    <button class="browse-btn" id="browseBtn">浏览</button>
+    <button class="browse-btn" id="favListBtn">我的候选</button>
+    <div class="history">
+      <div class="history-title">最近</div>
+      <div id="historyList"></div>
+    </div>
+    </div>
+  </aside>
+
+  <!-- 拖动分隔条 -->
+  <div class="resize-handle" id="resize"></div>
+
+  <!-- 折叠后显示的展开按钮 -->
+  <button class="expand-btn" id="expandBtn" title="展开侧栏">»</button>
+
+  <!-- 右侧主区 -->
+  <main class="main">
+    <div class="chat" id="chat">
+      <div class="chat-inner">
+        <div id="welcome">
+          <div class="brand">NewSearch</div>
+          <div class="input-box" id="inputBox">
+            <input id="q" placeholder="输入你想问的导师问题…" />
+            <button id="btn" class="send" title="发送">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="messages"></div>
+      </div>
+    </div>
+
+    <footer class="composer">
+      <div class="composer-inner" id="composerInner">
+        <p class="disclaimer">内容由 AI 生成，基于学院官网真实资料，请谨慎核对</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 右上角：界面风格切换（滑动窗口） -->
+  <div class="theme-area">
+    <button class="theme-icon" id="themeBtn" title="界面风格">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <div class="theme-menu" id="themeMenu">
+      <button class="theme-option" data-theme="light">
+        <svg class="opt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="opt-text">浅色模式</span><span class="check">✓</span>
+      </button>
+      <button class="theme-option" data-theme="dark">
+        <svg class="opt-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span class="opt-text">深色模式</span><span class="check">✓</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 导师对比弹窗 -->
+<div class="compare-modal hidden" id="compareModal">
+  <div class="compare-box">
+    <div class="compare-head">
+      <span>导师对比</span>
+      <button class="compare-close" id="compareClose">×</button>
+    </div>
+    <div class="compare-body" id="compareBody"></div>
+  </div>
+</div>
+
+<!-- 对比浮动按钮 -->
+<button class="compare-bar hidden" id="compareBar">对比 <span id="compareCount">0</span> 位导师</button>
+
+<!-- 浏览弹窗（方向 / 画像推荐） -->
+<div class="browse-modal hidden" id="browseModal">
+  <div class="browse-box">
+    <div class="browse-head">
+      <div class="browse-tabs">
+        <button class="btab active" data-tab="dir">方向</button>
+        <button class="btab" data-tab="rec">画像推荐</button>
+      </div>
+      <button class="browse-close" id="browseClose">×</button>
+    </div>
+    <div class="browse-body">
+      <div id="tab-dir"></div>
+      <div id="tab-rec" class="hidden">
+        <div class="rec-form">
+          <input id="recDir" placeholder="感兴趣的方向，如：偏微分方程" />
+          <select id="recGoal"><option value="">目标</option><option value="读博">读博</option><option value="就业">就业</option><option value="竞赛">竞赛</option></select>
+          <button id="recBtn">推荐</button>
+        </div>
+        <div id="recResult"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 候选名单弹窗 -->
+<div class="browse-modal hidden" id="favModal">
+  <div class="browse-box">
+    <div class="browse-head">
+      <span>我的候选名单</span>
+      <button class="browse-close" data-close="favModal">×</button>
+    </div>
+    <div class="browse-body" id="favBody"></div>
+  </div>
+</div>
+
+<!-- 套磁邮件弹窗 -->
+<div class="browse-modal hidden" id="emailModal">
+  <div class="browse-box">
+    <div class="browse-head">
+      <span>套磁邮件草稿</span>
+      <button class="browse-close" data-close="emailModal">×</button>
+    </div>
+    <div class="browse-body">
+      <div class="email-form">
+        <div id="emailTeacher" style="font-size:13px;color:var(--text2)"></div>
+        <select id="emailGoal"><option value="">目标（考研 / 考博）</option><option value="考研">考研</option><option value="考博">考博</option></select>
+        <input id="emailSchool" placeholder="你的学校" />
+        <input id="emailMajor" placeholder="你的专业" />
+        <input id="emailInterest" placeholder="感兴趣的研究方向（可选）" />
+        <input id="emailBackground" placeholder="补充背景：成绩、科研/竞赛经历（可选）" />
+        <button id="emailGenBtn">生成草稿</button>
+      </div>
+      <div id="emailDraft" class="email-draft hidden"></div>
+      <div class="email-tips">
+        <strong>邮件礼仪提示</strong><br>
+        ① 主题写清「XX大学 XX 同学 自荐」；② 称呼用「X 教授/老师」；③ 正文 2-3 段、简洁；④ 附上简历 PDF；⑤ 别群发、别写错导师姓名；⑥ 通常 3-5 天没回复再礼貌跟进一次。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const chat = document.getElementById('chat');
+  const welcome = document.getElementById('welcome');
+  const messages = document.getElementById('messages');
+  const input = document.getElementById('q');
+  const btn = document.getElementById('btn');
+  const inputBox = document.getElementById('inputBox');
+  const composerInner = document.getElementById('composerInner');
+  const historyList = document.getElementById('historyList');
+  const newChatBtn = document.getElementById('newChat');
+  const themeBtn = document.getElementById('themeBtn');
+  const themeMenu = document.getElementById('themeMenu');
+  const sidebar = document.getElementById('sidebar');
+  const resize = document.getElementById('resize');
+  const app = document.getElementById('app');
+  const collapseBtn = document.getElementById('collapseBtn');
+  const expandBtn = document.getElementById('expandBtn');
+
+  const STORE_KEY = 'teacher_search_state';   // 存对话历史 + 当前对话
+  const THEME_KEY = 'teacher_search_theme';
+  const WIDTH_KEY = 'teacher_search_sidebar_width';
+  const COLLAPSE_KEY = 'teacher_search_sidebar_collapsed';
+  const FAV_KEY = 'teacher_search_favorites';  // 收藏/候选名单（localStorage，暂不登录）
+
+  // ===== 状态：对话列表 + 当前对话 id =====
+  // 一条"对话" = { id, title, messages:[{role,text|answer,sources}], time }
+  let conversations = [];
+  let activeId = null;   // null 表示当前是还没内容的新对话
+  let compareSet = [];   // 对比选中的导师（最多4个）
+  let lastSources = [];  // 最近一次渲染卡片的来源，供勾选时查找完整数据
+  let teacherInfo = {};  // 名字 → 导师完整信息（收藏/套磁信时按名字查）
+  let favorites = [];    // 收藏名单：[{name,title,direction,email,url,note}]
+
+  // ===== 收藏名单（localStorage 本地存储，暂不做登录） =====
+  function loadFavs() {
+    try { favorites = JSON.parse(localStorage.getItem(FAV_KEY)) || []; }
+    catch (e) { favorites = []; }
+  }
+  function saveFavs() { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); }
+  function isFav(name) { return favorites.some(f => f.name === name); }
+  function toggleFav(t) {
+    if (isFav(t.name)) {
+      favorites = favorites.filter(f => f.name !== t.name);
+    } else {
+      favorites.push({ name: t.name, title: t.title || '', direction: t.direction || '',
+                       email: t.email || '', url: t.url || '', note: '' });
+    }
+    saveFavs();
+  }
+
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE_KEY));
+      conversations = (s && s.conversations) || [];
+      activeId = (s && s.activeId) || null;
+    } catch (e) { conversations = []; activeId = null; }
+  }
+  function saveState() {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ conversations, activeId }));
+  }
+  function getActive() {
+    return conversations.find(c => c.id === activeId) || null;
+  }
+
+  // ===== 主题切换 =====
+  function applyTheme(theme) {
+    document.body.classList.toggle('dark', theme === 'dark');
+    // 高亮当前主题选项（打勾）
+    themeMenu.querySelectorAll('.theme-option').forEach(o => {
+      o.classList.toggle('active', o.dataset.theme === theme);
+    });
+    localStorage.setItem(THEME_KEY, theme);
+  }
+  // 点图标 → 开/关滑动窗口
+  themeBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    themeMenu.classList.toggle('open');
+  });
+  // 点某个主题 → 切换并关闭
+  themeMenu.querySelectorAll('.theme-option').forEach(o => {
+    o.addEventListener('click', () => {
+      applyTheme(o.dataset.theme);
+      themeMenu.classList.remove('open');
+    });
+  });
+  // 点页面其他地方 → 关闭窗口
+  document.addEventListener('click', () => themeMenu.classList.remove('open'));
+
+  // ===== 渲染历史列表（一条对话 = 一条） =====
+  function renderHistory() {
+    const list = conversations.slice().sort((a, b) => b.time - a.time);
+    historyList.innerHTML = list.map(c =>
+      '<div class="history-item' + (c.id === activeId ? ' active' : '') + '" data-id="' + c.id + '">' +
+        '<span class="item-title">' + c.title + '</span>' +
+        '<button class="item-del" title="删除">×</button>' +
+      '</div>'
+    ).join('');
+  }
+  historyList.addEventListener('click', e => {
+    const el = e.target.closest('.history-item');
+    if (!el) return;
+    // 点了删除按钮：删掉这条对话
+    if (e.target.closest('.item-del')) {
+      const id = Number(el.dataset.id);
+      conversations = conversations.filter(c => c.id !== id);
+      if (activeId === id) activeId = null;
+      saveState();
+      renderChat();
+      renderHistory();
+      return;
+    }
+    // 否则：打开这条对话
+    activeId = Number(el.dataset.id);
+    saveState();
+    renderChat();
+    renderHistory();
+  });
+
+  // ===== 新对话：切换到一个全新的空对话 =====
+  newChatBtn.addEventListener('click', () => {
+    activeId = null;
+    input.value = '';
+    saveState();
+    renderChat();
+    renderHistory();
+  });
+
+  // ===== 简易 markdown 渲染 =====
+  function renderMarkdown(text) {
+    let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const lines = html.split('\n');
+    let out = '', inList = false;
+    for (const line of lines) {
+      const m = line.match(/^\s*[-*]\s+(.*)$/);
+      if (m) {
+        if (!inList) { out += '<ul>'; inList = true; }
+        out += '<li>' + m[1] + '</li>';
+      } else {
+        if (inList) { out += '</ul>'; inList = false; }
+        if (line.trim()) out += '<p>' + line + '</p>';
+      }
+    }
+    if (inList) out += '</ul>';
+    return out;
+  }
+
+  function scrollBottom() { chat.scrollTop = chat.scrollHeight; }
+  function userDOM(text) {
+    const d = document.createElement('div');
+    d.className = 'msg user'; d.textContent = text; return d;
+  }
+  // 职称排序：教授 > 副教授 > 讲师 > 未知
+  const TITLE_ORDER = { '教授': 0, '副教授': 1, '讲师': 2 };
+  function byTitle(a, b) {
+    const ra = (a.title in TITLE_ORDER) ? TITLE_ORDER[a.title] : 3;
+    const rb = (b.title in TITLE_ORDER) ? TITLE_ORDER[b.title] : 3;
+    if (ra !== rb) return ra - rb;
+    return a.name.localeCompare(b.name, 'zh');
+  }
+
+  function assistantDOM(answer, sources) {
+    let html = '<div class="answer">' + renderMarkdown(answer) + '</div>';
+    if (sources && sources.length) {
+      lastSources = sources;   // 记住来源，供对比勾选查找
+      sources.forEach(s => { teacherInfo[s.name] = s; });  // 收藏/套磁信按名字查完整信息
+    }
+    if (sources && sources.length >= 2) {
+      // 多个导师：按职称排序后渲染成结构化卡片
+      const sorted = sources.slice().sort(byTitle);
+      const collapse = sorted.length > 8;  // 超过 8 个（约两行以上）就折叠
+      html += '<div class="cards' + (collapse ? ' collapsed' : '') + '">' + sorted.map(s => {
+        const fav = isFav(s.name);
+        return '<div class="tcard">' +
+          '<div class="tcard-head">' +
+            '<span class="tcard-name">' + s.name + '</span>' +
+            '<span class="tcard-badge">' + (s.title || '职称未知') + '</span>' +
+          '</div>' +
+          '<div class="tcard-dir"><span class="label">研究方向</span>' + (s.direction || '未知') + '</div>' +
+          '<div class="tcard-foot">' +
+            '<a href="' + s.url + '" target="_blank">查看主页 →</a>' +
+            '<div class="tcard-acts">' +
+              '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + s.name + '" title="收藏/取消收藏">' + (fav ? '★' : '☆') + '</button>' +
+              '<button class="tcard-act" data-email="' + s.name + '">写套磁信</button>' +
+              '<label class="tcard-cmp"><input type="checkbox" class="cmp-check" data-name="' + s.name + '"> 对比</label>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+      if (collapse) {
+        html += '<button class="cards-toggle" data-total="' + sorted.length + '">展开全部 ' + sorted.length + ' 位导师</button>';
+      }
+    } else if (sources && sources.length === 1) {
+      // 单个导师：来源链接 + 收藏/套磁信按钮
+      const s = sources[0];
+      const fav = isFav(s.name);
+      html += '<div class="sources"><div class="src-title">来源</div>' +
+        '<a href="' + s.url + '" target="_blank">' + s.name +
+        (s.title ? '（' + s.title + '）' : '') + '</a>' +
+        '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + s.name + '" title="收藏/取消收藏">' + (fav ? '★' : '☆') + '</button>' +
+        '<button class="tcard-act" data-email="' + s.name + '">写套磁信</button></div>';
+    }
+    const d = document.createElement('div');
+    d.className = 'msg assistant';
+    d.innerHTML = html;
+    return d;
+  }
+
+  // 根据当前对话重新渲染整个聊天区
+  function renderChat() {
+    messages.innerHTML = '';
+    const conv = getActive();
+    if (!conv || conv.messages.length === 0) {
+      welcome.style.display = '';
+      welcome.appendChild(inputBox);   // 输入框放回欢迎页（居中）
+      return;
+    }
+    welcome.style.display = 'none';
+    composerInner.insertBefore(inputBox, composerInner.firstChild);  // 输入框移到下方
+    conv.messages.forEach(m => {
+      if (m.role === 'user') messages.appendChild(userDOM(m.text));
+      else messages.appendChild(assistantDOM(m.answer, m.sources));
+    });
+    scrollBottom();
+  }
+
+  async function ask(q) {
+    const question = (q || input.value).trim();
+    if (!question) return;
+    input.value = '';
+
+    // 当前没有对话就新建一个（标题用第一个问题）
+    let conv = getActive();
+    if (!conv) {
+      conv = { id: Date.now(), title: question, messages: [], time: Date.now() };
+      conversations.push(conv);
+      activeId = conv.id;
+    }
+    conv.title = conv.title || question;
+    // 把当前对话已有的消息转成后端要的 history 格式（只取最近 20 条，防止越来越长）
+    const history = conv.messages.slice(-20).map(m => {
+      if (m.role === 'user') return { role: 'user', content: m.text };
+      // assistant：把该回答引用的导师资料也带上（职称/方向），
+      // 这样后续追问"他是什么职称"时，AI 能从历史里查到，不用重新检索
+      let content = m.answer;
+      if (m.sources && m.sources.length) {
+        content += '\n\n[本条回答引用的导师资料] ' + m.sources.map(s =>
+          s.name + '（职称：' + (s.title || '未知') + '；方向：' + (s.direction || '未知') + '）'
+        ).join('；');
+      }
+      return { role: 'assistant', content };
+    });
+    conv.messages.push({ role: 'user', text: question });
+
+    renderChat();
+    // 加"检索中…"
+    const typing = document.createElement('div');
+    typing.className = 'msg assistant';
+    typing.innerHTML = '<span class="typing">检索中…</span>';
+    messages.appendChild(typing);
+    scrollBottom();
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch('/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, history })
+      });
+      const data = await resp.json();
+      conv.messages.push({ role: 'assistant', answer: data.answer, sources: data.sources });
+    } catch (e) {
+      conv.messages.push({ role: 'assistant', answer: '请求失败：' + e.message, sources: [] });
+    } finally {
+      conv.time = Date.now();
+      saveState();
+      renderChat();
+      renderHistory();
+      btn.disabled = false;
+    }
+  }
+
+  btn.addEventListener('click', () => ask());
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+  // 卡片"展开/收起"
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.cards-toggle');
+    if (!btn) return;
+    const cards = btn.previousElementSibling;
+    if (!cards) return;
+    if (cards.classList.contains('collapsed')) {
+      cards.classList.remove('collapsed');
+      btn.textContent = '收起';
+    } else {
+      cards.classList.add('collapsed');
+      btn.textContent = '展开全部 ' + btn.dataset.total + ' 位导师';
+    }
+  });
+
+  // ===== 导师对比（可选：悬停卡片才显示勾选框，默认不影响卡片） =====
+  // 勾选/取消勾选卡片上的"对比"
+  document.addEventListener('change', e => {
+    const cb = e.target.closest('.cmp-check');
+    if (!cb) return;
+    const teacher = lastSources.find(s => s.name === cb.dataset.name);
+    if (cb.checked) {
+      if (compareSet.length >= 4) {
+        cb.checked = false;
+        alert('最多对比 4 位导师');
+        return;
+      }
+      if (teacher) compareSet.push(teacher);
+    } else {
+      compareSet = compareSet.filter(t => t.name !== cb.dataset.name);
+    }
+    updateCompareBar();
+  });
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function updateCompareBar() {
+    const bar = document.getElementById('compareBar');
+    if (compareSet.length >= 2) {
+      bar.classList.remove('hidden');
+      document.getElementById('compareCount').textContent = compareSet.length;
+    } else {
+      bar.classList.add('hidden');
+    }
+  }
+  function cmpRow(label, fn) {
+    return '<tr><td>' + label + '</td>' + compareSet.map(t => '<td>' + fn(t) + '</td>').join('') + '</tr>';
+  }
+  function openCompare() {
+    const body = document.getElementById('compareBody');
+    let html = '<table class="cmp-table"><thead><tr><th>项目</th>';
+    compareSet.forEach(t => { html += '<th>' + esc(t.name) + '</th>'; });
+    html += '</tr></thead><tbody>';
+    html += cmpRow('职称', t => esc(t.title || '未知'));
+    html += cmpRow('研究方向', t => esc(t.direction || '未知'));
+    html += cmpRow('邮箱', t => t.email ? esc(t.email) : '—');
+    html += cmpRow('简介摘要', t => t.intro ? esc(t.intro.slice(0, 150)) + '…' : '—');
+    html += cmpRow('主页', t => '<a href="' + t.url + '" target="_blank">查看 →</a>');
+    html += '</tbody></table>';
+    body.innerHTML = html;
+    document.getElementById('compareModal').classList.remove('hidden');
+  }
+
+  document.getElementById('compareBar').addEventListener('click', openCompare);
+  document.getElementById('compareClose').addEventListener('click', () => {
+    document.getElementById('compareModal').classList.add('hidden');
+  });
+  document.getElementById('compareModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+  });
+
+  // ===== 浏览（方向 / 画像推荐） =====
+  const browseBtn = document.getElementById('browseBtn');
+  const browseModal = document.getElementById('browseModal');
+  browseBtn.addEventListener('click', () => {
+    browseModal.classList.remove('hidden');
+    loadDirections();
+  });
+  document.getElementById('browseClose').addEventListener('click', () => browseModal.classList.add('hidden'));
+  browseModal.addEventListener('click', e => { if (e.target === e.currentTarget) browseModal.classList.add('hidden'); });
+
+  document.querySelectorAll('.btab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.btab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const tab = t.dataset.tab;
+      document.getElementById('tab-dir').classList.toggle('hidden', tab !== 'dir');
+      document.getElementById('tab-rec').classList.toggle('hidden', tab !== 'rec');
+    });
+  });
+
+  // 生成一张导师信息卡片
+  function teacherCard(t) {
+    return '<div class="dirt-card">' +
+      '<div class="tcard-head"><span class="tcard-name">' + t.name + '</span>' +
+      '<span class="tcard-title">' + (t.title || '职称未标注') + '</span></div>' +
+      '<div class="tcard-dir">' + (t.direction || '') + '</div>' +
+      (t.intro ? '<div class="tcard-intro">' + t.intro + '</div>' : '') +
+      (t.url ? '<a class="tcard-link" href="' + t.url + '" target="_blank" rel="noopener">查看主页 ↗</a>' : '') +
+      '</div>';
+  }
+
+  let dirList = [];  // 记住当前加载的方向列表，展开时取方向名
+
+  // 展开时按需加载该方向的简介（只在第一次展开时请求）
+  async function loadIntro(i) {
+    const box = document.getElementById('intro-' + i);
+    if (!box || box.dataset.loaded) return;
+    box.dataset.loaded = '1';
+    box.textContent = '加载简介中…';
+    try {
+      const r = await fetch('/direction_intro?name=' + encodeURIComponent(dirList[i].direction));
+      const d = await r.json();
+      if (d.intro) { box.textContent = d.intro; }
+      else { box.remove(); }
+    } catch (e) { box.remove(); }
+  }
+
+  async function loadDirections() {
+    const el = document.getElementById('tab-dir');
+    el.innerHTML = '加载中…';
+    const r = await fetch('/directions');
+    const d = await r.json();
+    dirList = d.directions;
+    // 折叠态只显示「方向名 + 人数」，点开后先看方向简介，再看导师卡片
+    el.innerHTML = d.directions.map((g, i) =>
+      '<div class="dir-group">' +
+      '<div class="dir-name" data-i="' + i + '">' +
+      '<span class="dir-caret">▸</span>' + g.direction +
+      '<span class="dir-count">' + g.teachers.length + ' 人</span></div>' +
+      '<div class="dir-cards hidden" id="dirc-' + i + '">' +
+      '<div class="dir-intro" id="intro-' + i + '"></div>' +
+      g.teachers.map(teacherCard).join('') +
+      '</div></div>'
+    ).join('');
+
+    // 点击方向名展开/收起
+    el.querySelectorAll('.dir-name').forEach(h => {
+      h.addEventListener('click', () => {
+        const cards = document.getElementById('dirc-' + h.dataset.i);
+        const collapsed = cards.classList.toggle('hidden');
+        h.querySelector('.dir-caret').textContent = collapsed ? '▸' : '▾';
+        if (!collapsed) loadIntro(Number(h.dataset.i));
+      });
+    });
+  }
+
+  document.getElementById('recBtn').addEventListener('click', async () => {
+    const body = {
+      direction: document.getElementById('recDir').value,
+      goal: document.getElementById('recGoal').value
+    };
+    const r = await fetch('/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    const el = document.getElementById('recResult');
+    if (!d.recommendations.length) { el.innerHTML = '未找到匹配的导师'; return; }
+    el.innerHTML = d.recommendations.map(x =>
+      '<div class="rec-item"><div class="r-name">' + x.name + '（' + (x.title || '未知') + '）</div>' +
+      '<div class="r-meta">' + (x.direction || '') + '</div>' +
+      '<div class="r-reason">' + x.reasons.join('；') + '</div></div>'
+    ).join('');
+  });
+
+  // ===== 收藏 / 候选名单 =====
+  const favModal = document.getElementById('favModal');
+  const favListBtn = document.getElementById('favListBtn');
+  const favBody = document.getElementById('favBody');
+
+  // 预设状态：比自由输入更简洁，点选即保存
+  const FAV_STATUSES = ['未处理', '已发邮件', '等回复', '已回复'];
+
+  function renderFavList() {
+    if (!favorites.length) {
+      favBody.innerHTML = '<div class="fav-empty">还没有收藏导师，在聊天里的导师卡片上点 ☆ 加入。</div>';
+      return;
+    }
+    favBody.innerHTML = favorites.map((f, i) =>
+      '<div class="modal-row">' +
+        (f.url ? '<a class="fav-name" href="' + f.url + '" target="_blank" title="打开主页">' + f.name + '</a>'
+               : '<span class="fav-name">' + f.name + '</span>') +
+        '<span class="fav-meta">' + (f.title || '') + '</span>' +
+        '<select class="note" data-i="' + i + '">' +
+          FAV_STATUSES.map(s => '<option' + (s === f.note ? ' selected' : '') + '>' + s + '</option>').join('') +
+        '</select>' +
+        '<button class="fav-del" data-del="' + i + '" title="移除">×</button>' +
+      '</div>'
+    ).join('');
+  }
+
+  favListBtn.addEventListener('click', () => { renderFavList(); favModal.classList.remove('hidden'); });
+
+  // 状态改动即保存
+  favBody.addEventListener('change', e => {
+    const sel = e.target.closest('select.note');
+    if (!sel) return;
+    const i = Number(sel.dataset.i);
+    if (favorites[i]) { favorites[i].note = sel.value; saveFavs(); }
+  });
+  // 移除收藏
+  favBody.addEventListener('click', e => {
+    const del = e.target.closest('[data-del]');
+    if (!del) return;
+    favorites.splice(Number(del.dataset.del), 1);
+    saveFavs();
+    renderFavList();
+    renderChat();   // 同步更新卡片上的星标
+  });
+
+  // ===== 套磁邮件 =====
+  const emailModal = document.getElementById('emailModal');
+  const emailDraft = document.getElementById('emailDraft');
+  let emailTarget = null;   // 当前要给哪位导师写信
+
+  function openEmail(name) {
+    const t = teacherInfo[name] || { name };
+    emailTarget = t;
+    document.getElementById('emailTeacher').textContent =
+      '收件导师：' + t.name + (t.title ? '（' + t.title + '）' : '') + (t.direction ? '，方向：' + t.direction : '');
+    emailDraft.classList.add('hidden');
+    emailDraft.textContent = '';
+    emailModal.classList.remove('hidden');
+  }
+
+  document.getElementById('emailGenBtn').addEventListener('click', async () => {
+    if (!emailTarget) return;
+    const body = {
+      name: emailTarget.name,
+      title: emailTarget.title || '',
+      direction: emailTarget.direction || '',
+      goal: document.getElementById('emailGoal').value,
+      school: document.getElementById('emailSchool').value,
+      major: document.getElementById('emailMajor').value,
+      interest: document.getElementById('emailInterest').value,
+      background: document.getElementById('emailBackground').value
+    };
+    emailDraft.classList.remove('hidden');
+    emailDraft.textContent = '生成中…';
+    try {
+      const r = await fetch('/draft_email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json();
+      emailDraft.textContent = d.draft || '生成失败，请重试。';
+    } catch (e) { emailDraft.textContent = '请求失败：' + e.message; }
+  });
+
+  // 弹窗关闭（带 data-close 的 × 按钮） + 点空白处关闭
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.add('hidden'));
+  });
+  [favModal, emailModal].forEach(m => {
+    m.addEventListener('click', e => { if (e.target === e.currentTarget) m.classList.add('hidden'); });
+  });
+
+  // ===== 事件委托：收藏星标 / 写套磁信 / 反馈按钮 =====
+  document.addEventListener('click', e => {
+    // 收藏 / 取消收藏
+    const favBtn = e.target.closest('[data-fav]');
+    if (favBtn) {
+      const name = favBtn.dataset.fav;
+      const t = teacherInfo[name] || { name };
+      toggleFav(t);
+      const on = isFav(name);
+      favBtn.classList.toggle('on', on);
+      favBtn.textContent = on ? '★' : '☆';
+      return;
+    }
+    // 写套磁信
+    const emailBtn = e.target.closest('[data-email]');
+    if (emailBtn) { openEmail(emailBtn.dataset.email); return; }
+  });
+
+  // ===== 左侧栏拖动伸缩 =====
+  let startX = 0, startW = 0;
+  resize.addEventListener('mousedown', e => {
+    e.preventDefault();
+    startX = e.clientX;
+    startW = sidebar.offsetWidth;
+    sidebar.classList.add('resizing');
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+  function onMove(e) {
+    const w = Math.min(480, Math.max(180, startW + (e.clientX - startX)));
+    app.style.setProperty('--sidebar-w', w + 'px');
+  }
+  function onUp() {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    sidebar.classList.remove('resizing');
+    localStorage.setItem(WIDTH_KEY, sidebar.style.width);
+  }
+
+  // ===== 侧栏收起 / 展开 =====
+  collapseBtn.addEventListener('click', () => {
+    app.classList.add('collapsed');
+    localStorage.setItem(COLLAPSE_KEY, '1');
+  });
+  expandBtn.addEventListener('click', () => {
+    app.classList.remove('collapsed');
+    localStorage.setItem(COLLAPSE_KEY, '0');
+  });
+
+  // ===== 初始化 =====
+  applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+  const savedW = localStorage.getItem(WIDTH_KEY);
+  if (savedW) app.style.setProperty('--sidebar-w', savedW);
+  if (localStorage.getItem(COLLAPSE_KEY) === '1') app.classList.add('collapsed');
+  loadState();
+  loadFavs();
+  renderChat();
+  renderHistory();
+</script>
+</body>
+</html>
