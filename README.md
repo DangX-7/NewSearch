@@ -60,7 +60,7 @@ NewSearch/
 │   ├── main.py        # 接口（/ask、/colleges、/directions、/recommend、/merge_email 等）
 │   ├── search.py      # 关键词检索（四层检索 + 学院识别 + 追问上下文）
 │   └── rag.py         # DeepSeek 生成 + 系统提示词 + 套磁信合并
-├── frontend/          # 前端（单页 index.html）
+├── frontend/          # 前端（index.html 页面结构 + style.css 样式 + app.js 脚本）
 ├── crawler/           # 爬虫与数据处理
 │   ├── crawl.py       # 数学与统计学学院专用爬虫
 │   ├── crawl_all.py   # 通用爬虫（多学院、自动翻页、卡片页、文字名单）

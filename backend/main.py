@@ -108,6 +108,18 @@ def logo():
     return FileResponse("frontend/logo.png")
 
 
+@app.get("/style.css")
+def style_css():
+    """返回前端样式表。"""
+    return FileResponse("frontend/style.css", media_type="text/css")
+
+
+@app.get("/app.js")
+def app_js():
+    """返回前端脚本。"""
+    return FileResponse("frontend/app.js", media_type="application/javascript")
+
+
 @app.get("/colleges")
 def colleges():
     """返回学校/学院列表（读 data/colleges.json），供前端做选择器。"""

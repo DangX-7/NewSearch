@@ -81,6 +81,8 @@
 - 写套磁信改版（用户反馈 AI 生成把填的信息丢了）：去掉 AI 起草表单（学校/专业/兴趣/背景 + 生成草稿），改成「选学院→选导师→显示导师邮箱（带复制按钮）」，并上传两份 Word（个人简历 / 套磁信模板，仅校验 .doc/.docx 并显示文件名，发邮件时自作为附件）；前端不再调 `/draft_email`（后端接口保留）。
 - AI 合并简历+模板：`rag.merge_email_draft()`（按模板结构，用简历真实信息填占位符、融入成绩/竞赛亮点、结合导师方向，不编造）；`main.py` 新增 `POST /merge_email`（接收两个 .docx 的 base64：`_docx_text_from_b64` 用 zipfile 解析 word/document.xml 提文本，无需 python-docx；.doc 返回提示另存 .docx）；前端弹窗加「AI 生成套磁信（合并简历与模板）」按钮 + 结果区 + 复制按钮（仅 .docx，换导师/学院清空结果）。
 - 侧栏「最近」历史增强：每条对话 hover 显示 ✎重命名 / ↑置顶(↓取消) / ×删除；重命名是原地输入框（Enter/失焦保存、Esc 取消），标题做 HTML 转义；置顶对话排最前并带「置顶」小标签（存 localStorage 的 `pinned` 字段）。
+- 套磁信生成失败的 debug：email 模块重写时漏了 `emailTarget` 声明/赋值导致点击「AI 生成套磁信」空白，已补回 `let emailTarget = null;` 和 `emailTarget = t;`；`rag.merge_email_draft` 提示词改为更自然（temperature 0.7）。
+- 前端拆分：`frontend/index.html` 拆为 `index.html`（HTML 结构）+ `style.css`（原 `<style>` 内容）+ `app.js`（原 `<script>` 内容），`main.py` 新增 `/style.css`、`/app.js` 两个 FileResponse 接口；功能不变，GitHub 语言统计可显示 HTML/CSS/JavaScript/Python 四种。
 
 ---
 
