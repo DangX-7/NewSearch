@@ -1,0 +1,207 @@
+{
+  "schools": [
+    {
+      "name": "中南民族大学",
+      "colleges": [
+        {
+          "name": "数学与统计学学院",
+          "url": "http://www.scuec.edu.cn/math",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/math/szdw/dsdw.htm"
+          ]
+        },
+        {
+          "name": "计算机学院（人工智能学院）",
+          "url": "http://www.scuec.edu.cn/jky/",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/jky/szdw/dsdw.htm"
+          ]
+        },
+        {
+          "name": "电子信息工程学院",
+          "url": "https://dxxy.scuec.edu.cn/",
+          "teacher_urls": [
+            "https://dxxy.scuec.edu.cn/info/1036/1887.htm"
+          ]
+        },
+        {
+          "name": "生物医学工程学院",
+          "url": "http://www.scuec.edu.cn/syxy",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/syxy/szdw/js.htm",
+            "http://www.scuec.edu.cn/syxy/szdw/fjs.htm",
+            "http://www.scuec.edu.cn/syxy/szdw/jshi.htm",
+            "http://www.scuec.edu.cn/syxy/szdw/tpjs.htm"
+          ],
+          "link_regex": "/syxy/szdw/(js|fjs|jshi|tpjs)/[^/]+\\.htm$"
+        },
+        {
+          "name": "化学与材料科学学院",
+          "url": "https://www.scuec.edu.cn/hcxy/",
+          "teacher_urls": [
+            "https://www.scuec.edu.cn/hcxy/szdw/zzjs/js.htm",
+            "https://www.scuec.edu.cn/hcxy/szdw/zzjs/fjs.htm",
+            "https://www.scuec.edu.cn/hcxy/szdw/zzjs/js1.htm"
+          ]
+        },
+        {
+          "name": "生命科学学院",
+          "url": "http://www.scuec.edu.cn/smkx/",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/smkx/szdw/sssds.htm",
+            "http://www.scuec.edu.cn/smkx/szdw/bssds.htm"
+          ]
+        },
+        {
+          "name": "资源与环境学院",
+          "url": "http://www.scuec.edu.cn/zhxy/",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/zhxy/xygk/jsdw.htm"
+          ]
+        },
+        {
+          "name": "药学院",
+          "url": "https://www.scuec.edu.cn/yxy/",
+          "teacher_urls": [
+            "https://www.scuec.edu.cn/yxy/szdw/dsml.htm"
+          ]
+        },
+        {
+          "name": "经济学院",
+          "url": "http://www.scuec.edu.cn/economics",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/economics/szdw/dsdw.htm"
+          ]
+        },
+        {
+          "name": "管理学院",
+          "url": "http://www.scuec.edu.cn/som/",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/som/szdw/sssds.htm",
+            "http://www.scuec.edu.cn/som/szdw/bssds.htm"
+          ]
+        },
+        {
+          "name": "法学院",
+          "url": "http://www.scuec.edu.cn/fxy",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/fxy/szdw/yjsds/fxll.htm",
+            "http://www.scuec.edu.cn/fxy/szdw/yjsds/xfx1.htm",
+            "http://www.scuec.edu.cn/fxy/szdw/yjsds/msfx.htm",
+            "http://www.scuec.edu.cn/fxy/szdw/yjsds/ssfx.htm",
+            "http://www.scuec.edu.cn/fxy/szdw/yjsds/jjfx.htm",
+            "http://www.scuec.edu.cn/fxy/szdw/yjsds/gjfx.htm",
+            "http://www.scuec.edu.cn/fxy/szdw/yjsds/flss.htm"
+          ]
+        },
+        {
+          "name": "民族学与社会学学院",
+          "url": "https://www.scuec.edu.cn/mz2025/",
+          "teacher_urls": [
+            "https://www.scuec.edu.cn/mz2025/szdw/zaizhijs.htm"
+          ],
+          "card_urls": [
+            "https://www.scuec.edu.cn/mz2025/szdw/zaizhijs.htm"
+          ]
+        },
+        {
+          "name": "文学与新闻传播学院",
+          "url": "http://www.scuec.edu.cn/literature/",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/literature/szdwyrcyj/jcjxzz/zwx.htm",
+            "http://www.scuec.edu.cn/literature/szdwyrcyj/jcjxzz/yywhjyx.htm",
+            "http://www.scuec.edu.cn/literature/szdwyrcyj/jcjxzz/xwx.htm",
+            "http://www.scuec.edu.cn/literature/szdwyrcyj/jcjxzz/ggyppszcbx.htm"
+          ]
+        },
+        {
+          "name": "外语学院",
+          "url": "http://www.scuec.edu.cn/wyxy",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/wyxy/xygk/szdw.htm"
+          ]
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "http://www.scuec.edu.cn/mkszyxy/",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/mkszyxy/szdw/jiaoshou.htm",
+            "http://www.scuec.edu.cn/mkszyxy/szdw/fjs.htm",
+            "http://www.scuec.edu.cn/mkszyxy/szdw/js1.htm"
+          ]
+        },
+        {
+          "name": "中华民族共同体学院",
+          "url": "https://www.scuec.edu.cn/gttyjy/",
+          "teacher_urls": [
+            "https://www.scuec.edu.cn/gttyjy/szdw/sssds.htm",
+            "https://www.scuec.edu.cn/gttyjy/szdw/bssds.htm"
+          ]
+        },
+        {
+          "name": "国家安全学院",
+          "url": "http://www.scuec.edu.cn/gggl",
+          "teacher_urls": [],
+          "text_urls": [
+            "http://www.scuec.edu.cn/gggl/info/1237/7204.htm",
+            "http://www.scuec.edu.cn/gggl/info/1238/7255.htm",
+            "http://www.scuec.edu.cn/gggl/info/1239/7257.htm"
+          ]
+        },
+        {
+          "name": "教育学院",
+          "url": "http://www.scuec.edu.cn/jyxy",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/jyxy/szdw/sbds.htm"
+          ]
+        },
+        {
+          "name": "体育学院",
+          "url": "http://www.scuec.edu.cn/tyxy",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/tyxy/szdw1/sssds.htm"
+          ]
+        },
+        {
+          "name": "音乐舞蹈学院",
+          "url": "http://www.scuec.edu.cn/musicdancing/",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/musicdancing/xygk/szdw/jys/sljys.htm",
+            "http://www.scuec.edu.cn/musicdancing/xygk/szdw/jys/qljys.htm",
+            "http://www.scuec.edu.cn/musicdancing/xygk/szdw/jys/gqjys.htm",
+            "http://www.scuec.edu.cn/musicdancing/xygk/szdw/jys/lljys.htm",
+            "http://www.scuec.edu.cn/musicdancing/xygk/szdw/jys/mjwjys.htm",
+            "http://www.scuec.edu.cn/musicdancing/xygk/szdw/jys/bdjys.htm",
+            "http://www.scuec.edu.cn/musicdancing/xygk/szdw/jys/jbgjys.htm"
+          ],
+          "link_regex": "/musicdancing/xygk/szdw/jys/[^/]+/[^/]+\\.htm$"
+        },
+        {
+          "name": "美术学院",
+          "url": "http://www.scuec.edu.cn/art/",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/art/yjsgz/dsxx.htm"
+          ]
+        },
+        {
+          "name": "机器人学院",
+          "url": "https://www.scuec.edu.cn/robotics/",
+          "teacher_urls": [],
+          "text_urls": [
+            "https://www.scuec.edu.cn/robotics/szdw/jqrx.htm",
+            "https://www.scuec.edu.cn/robotics/szdw/zdkzx.htm",
+            "https://www.scuec.edu.cn/robotics/szdw/jxx.htm",
+            "https://www.scuec.edu.cn/robotics/szdw/syjsry.htm"
+          ]
+        },
+        {
+          "name": "预科教育学院",
+          "url": "http://www.scuec.edu.cn/ykb",
+          "teacher_urls": [
+            "http://www.scuec.edu.cn/ykb/szdw/jsml.htm"
+          ]
+        }
+      ]
+    }
+  ]
+}

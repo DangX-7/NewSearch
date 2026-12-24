@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NewSearch</title>
+<link rel="icon" type="image/png" href="/logo.png">
 <style>
   /* ===== 黑白配色（可切换深色/浅色） ===== */
   :root {
@@ -226,13 +227,7 @@
   .btab.active { color: var(--text); border-color: var(--text); }
   .browse-close { width: 28px; height: 28px; border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 6px; cursor: pointer; font-size: 16px; }
   .browse-body { padding: 16px; overflow-y: auto; }
-  .dir-group { margin-bottom: 10px; border: 1px solid var(--line); border-radius: 8px; }
-  .dir-group .dir-name { display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
-  .dir-group .dir-name:hover { background: var(--hover, rgba(127,127,127,.08)); }
-  .dir-group .dir-caret { display: inline-block; width: 12px; color: var(--text2); font-size: 12px; }
-  .dir-group .dir-count { color: var(--text2); font-size: 12px; font-weight: 400; }
-  .dir-group .dir-cards { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
-  .dir-group .dir-intro { padding: 10px 12px; font-size: 13px; color: var(--text2); background: var(--hover, rgba(127,127,127,.06)); border-left: 2px solid var(--line); border-radius: 6px; }
+  #dir-detail { display: flex; flex-direction: column; gap: 8px; }
   .dirt-card { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
   .dirt-card .tcard-head { display: flex; align-items: baseline; gap: 8px; }
   .dirt-card .tcard-name { font-weight: 600; font-size: 14px; }
@@ -266,6 +261,7 @@
     display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .tcard-dir .label { color: var(--text2); margin-right: 4px; }
+  .tcard-college { font-size: 12px; color: var(--text2); }
   .tcard-foot {
     display: flex; align-items: center; justify-content: space-between;
     font-size: 12px; color: var(--text2);
@@ -301,6 +297,46 @@
 
   .composer { border-top: 1px solid var(--line); padding: 12px 20px 10px; background: var(--bg); }
   .composer-inner { max-width: 720px; margin: 0 auto; }
+  .scope-bar { display: flex; gap: 8px; margin-bottom: 8px; }
+  .scope-bar select { padding: 6px 10px; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); cursor: pointer; }
+  #welcome .scope-bar { justify-content: center; margin-top: 10px; }
+  .dir-college-sel { margin-bottom: 14px; padding: 10px 14px; font-size: 15px; min-width: 220px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); cursor: pointer; }
+  /* 自定义下拉（替代原生 select，统一黑白风格） */
+  select.native-hidden { display: none; }
+  .cselect { position: relative; display: inline-block; }
+  .cselect-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; box-sizing: border-box;
+    padding: 7px 12px; font-size: 13px; line-height: 1.4; font-family: inherit;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--text); cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .cselect-btn:hover { border-color: var(--text); }
+  .cselect-btn .cselect-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cselect-btn svg { flex-shrink: 0; color: var(--text2); transition: transform .15s; }
+  .cselect.open .cselect-btn { border-color: var(--text); box-shadow: 0 0 0 2px rgba(127,127,127,.15); }
+  .cselect.open .cselect-btn svg { transform: rotate(180deg); }
+  .cselect-menu {
+    position: absolute; left: 0; top: calc(100% + 6px); z-index: 60;
+    width: 100%; box-sizing: border-box; max-height: 280px; overflow-y: auto;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.14);
+  }
+  .scope-bar .cselect-menu { top: auto; bottom: calc(100% + 8px); }
+  .cselect-opt {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    color: var(--text); white-space: nowrap;
+  }
+  .cselect-opt-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cselect-opt:hover { background: var(--hover, rgba(127,127,127,.1)); }
+  .cselect-opt.selected { font-weight: 600; }
+  .cselect-opt.selected::after { content: "✓"; font-size: 12px; color: var(--text); }
+  .cselect-menu::-webkit-scrollbar { width: 6px; }
+  .cselect-menu::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  #tab-dir .cselect { margin-bottom: 14px; }
+  #tab-dir .cselect-btn { padding: 10px 14px; font-size: 15px; border-radius: 10px; }
   .input-box {
     display: flex; align-items: center; gap: 10px;
     border: 1px solid var(--line); border-radius: 18px; padding: 12px 12px 12px 20px;
@@ -369,6 +405,10 @@
 
     <footer class="composer">
       <div class="composer-inner" id="composerInner">
+        <div class="scope-bar">
+          <select id="schoolSelect" title="选择学校"></select>
+          <select id="collegeSelect" title="选择学院"><option value="">全部学院</option></select>
+        </div>
         <p class="disclaimer">内容由 AI 生成，基于学院官网真实资料，请谨慎核对</p>
       </div>
     </footer>
@@ -421,6 +461,7 @@
       <div id="tab-rec" class="hidden">
         <div class="rec-form">
           <input id="recDir" placeholder="感兴趣的方向，如：偏微分方程" />
+          <select id="recCollege"><option value="">全部学院</option></select>
           <select id="recGoal"><option value="">目标</option><option value="读博">读博</option><option value="就业">就业</option><option value="竞赛">竞赛</option></select>
           <button id="recBtn">推荐</button>
         </div>
@@ -475,6 +516,9 @@
   const btn = document.getElementById('btn');
   const inputBox = document.getElementById('inputBox');
   const composerInner = document.getElementById('composerInner');
+  const schoolSelect = document.getElementById('schoolSelect');
+  const collegeSelect = document.getElementById('collegeSelect');
+  const scopeBar = document.querySelector('.scope-bar');
   const historyList = document.getElementById('historyList');
   const newChatBtn = document.getElementById('newChat');
   const themeBtn = document.getElementById('themeBtn');
@@ -619,11 +663,11 @@
     const d = document.createElement('div');
     d.className = 'msg user'; d.textContent = text; return d;
   }
-  // 职称排序：教授 > 副教授 > 讲师 > 未知
-  const TITLE_ORDER = { '教授': 0, '副教授': 1, '讲师': 2 };
+  // 职称排序：教授 > 副教授 > 讲师 > 助教 > 实验教师 > 未知
+  const TITLE_ORDER = { '教授': 0, '研究员': 0, '副教授': 1, '副研究员': 1, '讲师': 2, '助教': 3, '实验教师': 4 };
   function byTitle(a, b) {
-    const ra = (a.title in TITLE_ORDER) ? TITLE_ORDER[a.title] : 3;
-    const rb = (b.title in TITLE_ORDER) ? TITLE_ORDER[b.title] : 3;
+    const ra = (a.title in TITLE_ORDER) ? TITLE_ORDER[a.title] : 5;
+    const rb = (b.title in TITLE_ORDER) ? TITLE_ORDER[b.title] : 5;
     if (ra !== rb) return ra - rb;
     return a.name.localeCompare(b.name, 'zh');
   }
@@ -634,8 +678,8 @@
       lastSources = sources;   // 记住来源，供对比勾选查找
       sources.forEach(s => { teacherInfo[s.name] = s; });  // 收藏/套磁信按名字查完整信息
     }
-    if (sources && sources.length >= 2) {
-      // 多个导师：按职称排序后渲染成结构化卡片
+    if (sources && sources.length >= 1) {
+      // 所有来源都渲染成结构化信息卡片（单个导师也一样是卡片）
       const sorted = sources.slice().sort(byTitle);
       const collapse = sorted.length > 8;  // 超过 8 个（约两行以上）就折叠
       html += '<div class="cards' + (collapse ? ' collapsed' : '') + '">' + sorted.map(s => {
@@ -645,6 +689,7 @@
             '<span class="tcard-name">' + s.name + '</span>' +
             '<span class="tcard-badge">' + (s.title || '职称未知') + '</span>' +
           '</div>' +
+          (s.college ? '<div class="tcard-college">' + s.college + '</div>' : '') +
           '<div class="tcard-dir"><span class="label">研究方向</span>' + (s.direction || '未知') + '</div>' +
           '<div class="tcard-foot">' +
             '<a href="' + s.url + '" target="_blank">查看主页 →</a>' +
@@ -659,15 +704,6 @@
       if (collapse) {
         html += '<button class="cards-toggle" data-total="' + sorted.length + '">展开全部 ' + sorted.length + ' 位导师</button>';
       }
-    } else if (sources && sources.length === 1) {
-      // 单个导师：来源链接 + 收藏/套磁信按钮
-      const s = sources[0];
-      const fav = isFav(s.name);
-      html += '<div class="sources"><div class="src-title">来源</div>' +
-        '<a href="' + s.url + '" target="_blank">' + s.name +
-        (s.title ? '（' + s.title + '）' : '') + '</a>' +
-        '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + s.name + '" title="收藏/取消收藏">' + (fav ? '★' : '☆') + '</button>' +
-        '<button class="tcard-act" data-email="' + s.name + '">写套磁信</button></div>';
     }
     const d = document.createElement('div');
     d.className = 'msg assistant';
@@ -682,10 +718,12 @@
     if (!conv || conv.messages.length === 0) {
       welcome.style.display = '';
       welcome.appendChild(inputBox);   // 输入框放回欢迎页（居中）
+      welcome.appendChild(scopeBar);   // 学校/学院选择器跟着输入框走
       return;
     }
     welcome.style.display = 'none';
     composerInner.insertBefore(inputBox, composerInner.firstChild);  // 输入框移到下方
+    composerInner.insertBefore(scopeBar, inputBox);                // 选择器放在输入框上方
     conv.messages.forEach(m => {
       if (m.role === 'user') messages.appendChild(userDOM(m.text));
       else messages.appendChild(assistantDOM(m.answer, m.sources));
@@ -734,7 +772,7 @@
       const resp = await fetch('/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, history })
+        body: JSON.stringify({ question, history, college: collegeSelect.value })
       });
       const data = await resp.json();
       conv.messages.push({ role: 'assistant', answer: data.answer, sources: data.sources });
@@ -828,6 +866,7 @@
   const browseModal = document.getElementById('browseModal');
   browseBtn.addEventListener('click', () => {
     browseModal.classList.remove('hidden');
+    dirCollege = collegeSelect.value;   // 方向页默认跟随输入框选的学院
     loadDirections();
   });
   document.getElementById('browseClose').addEventListener('click', () => browseModal.classList.add('hidden'));
@@ -854,55 +893,44 @@
       '</div>';
   }
 
-  let dirList = [];  // 记住当前加载的方向列表，展开时取方向名
-
-  // 展开时按需加载该方向的简介（只在第一次展开时请求）
-  async function loadIntro(i) {
-    const box = document.getElementById('intro-' + i);
-    if (!box || box.dataset.loaded) return;
-    box.dataset.loaded = '1';
-    box.textContent = '加载简介中…';
-    try {
-      const r = await fetch('/direction_intro?name=' + encodeURIComponent(dirList[i].direction));
-      const d = await r.json();
-      if (d.intro) { box.textContent = d.intro; }
-      else { box.remove(); }
-    } catch (e) { box.remove(); }
-  }
+  let dirList = [];  // 当前加载的导师分组
+  let dirCollege = '';  // 方向页当前选的学院
 
   async function loadDirections() {
     const el = document.getElementById('tab-dir');
     el.innerHTML = '加载中…';
-    const r = await fetch('/directions');
+    const colleges = (schoolList[0] && schoolList[0].colleges) || [];
+    // 没选学院时默认显示第一个（数学与统计学学院）
+    if (!dirCollege || !colleges.some(c => c.name === dirCollege)) {
+      dirCollege = collegeSelect.value || (colleges[0] ? colleges[0].name : '');
+    }
+    const r = await fetch('/directions?college=' + encodeURIComponent(dirCollege));
     const d = await r.json();
     dirList = d.directions;
-    // 折叠态只显示「方向名 + 人数」，点开后先看方向简介，再看导师卡片
-    el.innerHTML = d.directions.map((g, i) =>
-      '<div class="dir-group">' +
-      '<div class="dir-name" data-i="' + i + '">' +
-      '<span class="dir-caret">▸</span>' + g.direction +
-      '<span class="dir-count">' + g.teachers.length + ' 人</span></div>' +
-      '<div class="dir-cards hidden" id="dirc-' + i + '">' +
-      '<div class="dir-intro" id="intro-' + i + '"></div>' +
-      g.teachers.map(teacherCard).join('') +
-      '</div></div>'
-    ).join('');
 
-    // 点击方向名展开/收起
-    el.querySelectorAll('.dir-name').forEach(h => {
-      h.addEventListener('click', () => {
-        const cards = document.getElementById('dirc-' + h.dataset.i);
-        const collapsed = cards.classList.toggle('hidden');
-        h.querySelector('.dir-caret').textContent = collapsed ? '▸' : '▾';
-        if (!collapsed) loadIntro(Number(h.dataset.i));
-      });
+    // 选学院下拉 + 该院导师卡片（按职称排序）
+    const selHtml = '<select id="dirCollegeSel" class="dir-college-sel">' +
+      colleges.map(c => '<option value="' + c.name + '"' + (c.name === dirCollege ? ' selected' : '') + '>' + c.name + '</option>').join('') +
+      '</select>';
+    const teachers = (dirList[0] && dirList[0].teachers) || [];
+    el.innerHTML = selHtml +
+      '<div id="dir-detail">' +
+      (teachers.length ? teachers.slice().sort(byTitle).map(teacherCard).join('') : '暂无数据') +
+      '</div>';
+
+    const dirSel = document.getElementById('dirCollegeSel');
+    upgradeSelect(dirSel);   // 原生下拉 → 自定义样式下拉
+    dirSel.addEventListener('change', e => {
+      dirCollege = e.target.value;
+      loadDirections();
     });
   }
 
   document.getElementById('recBtn').addEventListener('click', async () => {
     const body = {
       direction: document.getElementById('recDir').value,
-      goal: document.getElementById('recGoal').value
+      goal: document.getElementById('recGoal').value,
+      college: document.getElementById('recCollege').value
     };
     const r = await fetch('/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json();
@@ -910,7 +938,7 @@
     if (!d.recommendations.length) { el.innerHTML = '未找到匹配的导师'; return; }
     el.innerHTML = d.recommendations.map(x =>
       '<div class="rec-item"><div class="r-name">' + x.name + '（' + (x.title || '未知') + '）</div>' +
-      '<div class="r-meta">' + (x.direction || '') + '</div>' +
+      '<div class="r-meta">' + (x.college ? x.college + ' · ' : '') + (x.direction || '') + '</div>' +
       '<div class="r-reason">' + x.reasons.join('；') + '</div></div>'
     ).join('');
   });
@@ -1053,13 +1081,131 @@
     localStorage.setItem(COLLAPSE_KEY, '0');
   });
 
+  // ===== 学校/学院选择器 =====
+  let schoolList = [];   // 学校列表（从 /colleges 加载）
+
+  // 把原生 <select> 升级成统一样式的自定义下拉（原 select 隐藏但保留，逻辑不变）
+  function upgradeSelect(sel) {
+    if (!sel || sel.dataset.upgraded) return;
+    sel.dataset.upgraded = '1';
+    sel.classList.add('native-hidden');
+    const wrap = document.createElement('div');
+    wrap.className = 'cselect';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cselect-btn';
+    btn.innerHTML = '<span class="cselect-label"></span>' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+    const menu = document.createElement('div');
+    menu.className = 'cselect-menu hidden';
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    sel.parentNode.insertBefore(wrap, sel.nextSibling);
+
+    function refresh() {
+      const opts = Array.from(sel.options);
+      menu.innerHTML = opts.map(o => {
+        const val = (o.value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        return '<div class="cselect-opt' + (o.value === sel.value ? ' selected' : '') +
+          '" data-value="' + val + '"><span class="cselect-opt-label">' + o.textContent + '</span></div>';
+      }).join('');
+      const cur = opts.find(o => o.value === sel.value) || opts[0];
+      btn.querySelector('.cselect-label').textContent = cur ? cur.textContent : '';
+      fitWidth();
+    }
+
+    // 让「按钮」和「选项菜单」等宽：按最长选项文字的宽度算一个统一宽度
+    function fitWidth() {
+      const cs = getComputedStyle(btn);
+      const meas = document.createElement('span');
+      meas.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:600;';
+      meas.style.fontSize = cs.fontSize;
+      meas.style.fontFamily = cs.fontFamily;
+      document.body.appendChild(meas);
+      let maxW = 0;
+      Array.from(sel.options).forEach(o => {
+        meas.textContent = o.textContent || '';
+        maxW = Math.max(maxW, meas.offsetWidth);
+      });
+      document.body.removeChild(meas);
+      wrap.style.width = Math.max(maxW + 56, 120) + 'px';   // 文字 + 左右内边距 + 箭头/勾
+    }
+    sel._refreshCustom = refresh;
+
+    function closeMenu() {
+      wrap.classList.remove('open');
+      menu.classList.add('hidden');
+    }
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      document.querySelectorAll('.cselect.open').forEach(w => {
+        if (w !== wrap) {
+          w.classList.remove('open');
+          const m = w.querySelector('.cselect-menu');
+          if (m) m.classList.add('hidden');
+        }
+      });
+      const open = !wrap.classList.contains('open');
+      wrap.classList.toggle('open', open);
+      menu.classList.toggle('hidden', !open);
+    });
+    menu.addEventListener('click', e => {
+      const opt = e.target.closest('.cselect-opt');
+      if (!opt) return;
+      sel.value = opt.dataset.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      closeMenu();
+      refresh();
+    });
+    document.addEventListener('click', closeMenu);
+    refresh();
+  }
+
+  function refreshCustom(sel) {
+    if (sel && sel._refreshCustom) sel._refreshCustom();
+  }
+
+  function fillCollegeOptions(school) {
+    const cols = school.colleges || [];
+    const opts = '<option value="">全部学院</option>' +
+      cols.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
+    collegeSelect.innerHTML = opts;
+    refreshCustom(collegeSelect);
+    const recCollege = document.getElementById('recCollege');
+    if (recCollege) { recCollege.innerHTML = opts; refreshCustom(recCollege); }
+  }
+
+  async function loadColleges() {
+    try {
+      const r = await fetch('/colleges');
+      const d = await r.json();
+      schoolList = d.schools || [];
+      schoolSelect.innerHTML = schoolList.map((s, i) => '<option value="' + i + '">' + s.name + '</option>').join('');
+      refreshCustom(schoolSelect);
+      if (schoolList.length) fillCollegeOptions(schoolList[0]);
+    } catch (e) { /* 加载失败不阻塞主流程 */ }
+  }
+
+  schoolSelect.addEventListener('change', () => {
+    const s = schoolList[Number(schoolSelect.value)];
+    if (s) fillCollegeOptions(s);
+  });
+
   // ===== 初始化 =====
   applyTheme(localStorage.getItem(THEME_KEY) || 'light');
   const savedW = localStorage.getItem(WIDTH_KEY);
   if (savedW) app.style.setProperty('--sidebar-w', savedW);
   if (localStorage.getItem(COLLAPSE_KEY) === '1') app.classList.add('collapsed');
+  // 把原生下拉升级成统一样式的自定义下拉
+  upgradeSelect(schoolSelect);
+  upgradeSelect(collegeSelect);
+  upgradeSelect(document.getElementById('recCollege'));
+  upgradeSelect(document.getElementById('recGoal'));
+  upgradeSelect(document.getElementById('emailGoal'));
   loadState();
   loadFavs();
+  loadColleges();
   renderChat();
   renderHistory();
 </script>

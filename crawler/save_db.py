@@ -12,8 +12,8 @@ import sys
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-DB_PATH = "data/teachers.db"      # SQLite 数据库文件（不存在会自动创建）
-JSON_PATH = "data/teachers.json"  # 爬虫产出的 JSON
+DB_PATH = "data/teachers.db"       # SQLite 数据库文件（不存在会自动创建）
+JSON_PATH = "data/teachers_all.json"  # 通用爬虫产出的 JSON（含 school/college）
 
 
 def main():
@@ -37,39 +37,40 @@ def main():
             intro              TEXT,
             url                TEXT UNIQUE,
             source             TEXT,
-            crawled_at         TEXT
+            crawled_at         TEXT,
+            school             TEXT DEFAULT '',
+            college            TEXT DEFAULT ''
         )
     """)
 
     # 4. 逐条插入。
     #    INSERT OR REPLACE：因为 url 是 UNIQUE，同一个人重复插入时"覆盖更新"，
     #    而不是再添一条，所以重跑这个脚本不会产生重复数据。
-    #    问号 ? 是占位符，值从后面元组传进来 —— 这叫"参数化查询"，能防 SQL 注入、也免去拼字符串。
     for t in teachers:
         cur.execute(
             """
             INSERT OR REPLACE INTO teachers
-                (name, title, research_direction, email, intro, url, source, crawled_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                (name, title, research_direction, email, intro, url, source, crawled_at, school, college)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 t["name"], t["title"], t["research_direction"], t["email"],
                 t["intro"], t["url"], t["source"], t["crawled_at"],
+                t.get("school", ""), t.get("college", ""),
             ),
         )
 
     conn.commit()  # 提交事务（把上面的改动真正写入文件）
 
-    # 5. 验证：数一数有几条
+    # 5. 验证：数一数有几条，按学院分组
     cur.execute("SELECT COUNT(*) FROM teachers")
     count = cur.fetchone()[0]
-    print(f"数据库里现有 {count} 条导师记录\n")
+    print(f"数据库里现有 {count} 条导师记录")
 
-    # 6. 抽查几条，确认存得对
-    cur.execute("SELECT id, name, title, email FROM teachers ORDER BY id LIMIT 3")
-    print("抽查前 3 条：")
-    for row in cur.fetchall():
-        print("  ", row)
+    cur.execute("SELECT college, COUNT(*) FROM teachers GROUP BY college ORDER BY COUNT(*) DESC")
+    print("按学院分组：")
+    for college, n in cur.fetchall():
+        print(f"  {college or '(空)'}: {n} 人")
 
     conn.close()
     print("\n✅ 数据库保存完成：", DB_PATH)
