@@ -15,11 +15,15 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import List
 
-from backend.rag import ask, draft_email
+from backend.rag import ask, draft_email, merge_email_draft
 
 import re
+import io
 import json
+import base64
+import html
 import sqlite3
+import zipfile
 from collections import defaultdict
 
 DB_PATH = "data/teachers.db"
@@ -80,6 +84,15 @@ class DraftEmailRequest(BaseModel):
     major: str = ""       # 学生专业
     interest: str = ""    # 感兴趣方向
     background: str = ""  # 补充背景（成绩、科研经历等）
+
+
+class MergeEmailRequest(BaseModel):
+    name: str             # 导师姓名
+    title: str = ""       # 职称
+    direction: str = ""   # 研究方向
+    email: str = ""       # 导师邮箱
+    resume_b64: str = ""  # 个人简历（.docx 的 base64）
+    template_b64: str = ""  # 套磁信模板（.docx 的 base64）
 
 
 # ---- 接口 ----
@@ -219,4 +232,41 @@ def draft_email_endpoint(req: DraftEmailRequest):
                             req.interest, req.background)
     except Exception:
         draft = "生成失败，请稍后重试。"
+    return {"draft": draft}
+
+
+def _docx_text_from_b64(b64):
+    """从 base64 的 .docx 里提取纯文本（docx 本质是 zip，读取 word/document.xml）。
+    不是合法 docx 返回 None。"""
+    try:
+        data = base64.b64decode(b64 or "")
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            xml = z.read("word/document.xml").decode("utf-8", "ignore")
+    except Exception:
+        return None
+    paras = re.findall(r"<w:p[ >].*?</w:p>", xml, re.S)
+    lines = []
+    for p in paras:
+        texts = re.findall(r"<w:t[^>]*>(.*?)</w:t>", p, re.S)
+        line = html.unescape("".join(texts)).strip()
+        if line:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+@app.post("/merge_email")
+def merge_email_endpoint(req: MergeEmailRequest):
+    """AI 合并「个人简历 + 套磁信模板」生成最终套磁信。"""
+    resume = _docx_text_from_b64(req.resume_b64)
+    if resume is None:
+        return {"error": "个人简历读取失败：请上传 .docx 格式（旧版 .doc 请先用 Word 另存为 .docx）"}
+    template = _docx_text_from_b64(req.template_b64)
+    if template is None:
+        return {"error": "套磁信模板读取失败：请上传 .docx 格式（旧版 .doc 请先用 Word 另存为 .docx）"}
+    if not resume.strip() or not template.strip():
+        return {"error": "Word 文件里没有读到文字内容，请检查文件"}
+    try:
+        draft = merge_email_draft(req.name, req.title, req.direction, req.email, resume, template)
+    except Exception as e:
+        return {"error": "生成失败：" + str(e)}
     return {"draft": draft}

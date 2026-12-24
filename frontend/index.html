@@ -86,14 +86,23 @@
   .history-item .item-title {
     flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .history-item .item-del {
-    flex-shrink: 0; margin-left: 6px; width: 20px; height: 20px;
-    border: none; background: transparent; color: var(--text2); cursor: pointer;
-    font-size: 16px; line-height: 1; border-radius: 4px;
-    display: none; align-items: center; justify-content: center;
+  .history-item .item-pin-tag {
+    flex-shrink: 0; font-size: 10px; color: var(--text2);
+    border: 1px solid var(--line); border-radius: 4px; padding: 0 3px; margin-right: 4px; line-height: 1.6;
   }
-  .history-item:hover .item-del { display: flex; }
-  .history-item .item-del:hover { color: var(--text); background: var(--line); }
+  .history-item .item-actions { display: none; align-items: center; gap: 2px; flex-shrink: 0; margin-left: 4px; }
+  .history-item:hover .item-actions, .history-item.pinned .item-actions { display: flex; }
+  .history-item .item-act {
+    width: 20px; height: 20px; border: none; background: transparent; color: var(--text2); cursor: pointer;
+    font-size: 13px; line-height: 1; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .history-item .item-act:hover { color: var(--text); background: var(--line); }
+  .history-item .item-edit {
+    flex: 1; min-width: 0; font-size: 13px; padding: 2px 4px;
+    border: 1px solid var(--text); border-radius: 4px; outline: none;
+    background: var(--bg); color: var(--text); font-family: inherit;
+  }
   .history-item:hover { background: var(--hover); }
   .history-item.active { background: var(--active); }
 
@@ -269,7 +278,8 @@
   }
   .tcard-foot a { color: var(--text2); text-decoration: none; }
   .tcard-foot a:hover { text-decoration: underline; }
-  .tcard-cmp { display: none; align-items: center; gap: 4px; cursor: pointer; color: var(--text2); }
+  .tcard-acts { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+  .tcard-cmp { display: none; align-items: center; gap: 4px; cursor: pointer; color: var(--text2); margin-left: 4px; }
   .tcard:hover .tcard-cmp { display: flex; }
   .tcard:has(.cmp-check:checked) .tcard-cmp { display: flex; }
   .tcard-cmp input { cursor: pointer; accent-color: var(--text); }
@@ -290,9 +300,35 @@
   .modal-row .fav-del:hover { color: var(--text); }
   .fav-empty { color: var(--text2); font-size: 13px; }
   .email-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .email-pick { display: flex; flex-wrap: wrap; gap: 8px; }
   .email-form input, .email-form select { padding: 8px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
   .email-form button { padding: 8px 16px; font-size: 14px; background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-bg); border-radius: 8px; cursor: pointer; align-self: flex-start; }
   .email-draft { white-space: pre-wrap; font-size: 14px; line-height: 1.7; padding: 12px; border: 1px solid var(--line); border-radius: 8px; max-height: 300px; overflow: auto; }
+  .email-result-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 13px; color: var(--text2); }
+  .email-result-head .email-copy { flex-shrink: 0; padding: 4px 12px; font-size: 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); cursor: pointer; }
+  .email-result-head .email-copy:hover { border-color: var(--text); }
+  .email-addr {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px;
+  }
+  .email-addr-label { color: var(--text2); font-size: 12px; flex-shrink: 0; }
+  .email-addr-text { font-weight: 600; word-break: break-all; }
+  .email-addr .email-copy {
+    margin-left: auto; flex-shrink: 0; padding: 4px 12px; font-size: 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text); cursor: pointer;
+  }
+  .email-addr .email-copy:hover { border-color: var(--text); }
+  .email-upload { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .upload-title { font-size: 12px; color: var(--text2); }
+  .upload-slot {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px;
+    cursor: pointer; font-size: 13px; color: var(--text);
+  }
+  .upload-slot:hover { border-color: var(--text); }
+  .upload-slot .upload-tag { flex-shrink: 0; font-weight: 600; }
+  .email-form .upload-slot input[type=file] { display: none; }
+  .upload-name { margin-left: auto; color: var(--text2); font-size: 12px; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .email-tips { font-size: 12px; color: var(--text2); margin-top: 10px; line-height: 1.6; }
 
   .composer { border-top: 1px solid var(--line); padding: 12px 20px 10px; background: var(--bg); }
@@ -337,6 +373,12 @@
   .cselect-menu::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
   #tab-dir .cselect { margin-bottom: 14px; }
   #tab-dir .cselect-btn { padding: 10px 14px; font-size: 15px; border-radius: 10px; }
+  /* 弹窗表单里的自定义下拉：别被 .rec-form button / .email-form button 的黑色按钮样式带偏 */
+  .rec-form .cselect > .cselect-btn, .email-form .cselect > .cselect-btn {
+    background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; font-size: 14px; align-self: auto;
+  }
+  .rec-form .cselect > .cselect-btn:hover, .email-form .cselect > .cselect-btn:hover { border-color: var(--text); }
   .input-box {
     display: flex; align-items: center; gap: 10px;
     border: 1px solid var(--line); border-radius: 18px; padding: 12px 12px 12px 20px;
@@ -373,6 +415,7 @@
     <button class="new-chat" id="newChat">＋ 新建对话</button>
     <button class="browse-btn" id="browseBtn">浏览</button>
     <button class="browse-btn" id="favListBtn">我的候选</button>
+    <button class="browse-btn" id="emailMenuBtn">写套磁信</button>
     <div class="history">
       <div class="history-title">最近</div>
       <div id="historyList"></div>
@@ -486,23 +529,46 @@
 <div class="browse-modal hidden" id="emailModal">
   <div class="browse-box">
     <div class="browse-head">
-      <span>套磁邮件草稿</span>
+      <span>写套磁信</span>
       <button class="browse-close" data-close="emailModal">×</button>
     </div>
     <div class="browse-body">
       <div class="email-form">
+        <div class="email-pick">
+          <select id="emailCollegeSel"><option value="">选择学院</option></select>
+          <select id="emailTeacherSel"><option value="">选择导师</option></select>
+        </div>
         <div id="emailTeacher" style="font-size:13px;color:var(--text2)"></div>
-        <select id="emailGoal"><option value="">目标（考研 / 考博）</option><option value="考研">考研</option><option value="考博">考博</option></select>
-        <input id="emailSchool" placeholder="你的学校" />
-        <input id="emailMajor" placeholder="你的专业" />
-        <input id="emailInterest" placeholder="感兴趣的研究方向（可选）" />
-        <input id="emailBackground" placeholder="补充背景：成绩、科研/竞赛经历（可选）" />
-        <button id="emailGenBtn">生成草稿</button>
+        <div id="emailAddr" class="email-addr hidden">
+          <span class="email-addr-label">导师邮箱</span>
+          <span id="emailAddrText" class="email-addr-text"></span>
+          <button type="button" id="emailCopyBtn" class="email-copy">复制</button>
+        </div>
+        <div class="email-upload">
+          <div class="upload-title">上传你的材料（Word 文档，发邮件时作为附件）</div>
+          <label class="upload-slot">
+            <span class="upload-tag">个人简历</span>
+            <input type="file" id="resumeFile" accept=".doc,.docx" />
+            <span class="upload-name" id="resumeName">未选择文件</span>
+          </label>
+          <label class="upload-slot">
+            <span class="upload-tag">套磁信模板</span>
+            <input type="file" id="templateFile" accept=".doc,.docx" />
+            <span class="upload-name" id="templateName">未选择文件</span>
+          </label>
+        </div>
+        <button type="button" id="emailMergeBtn">AI 生成套磁信（合并简历与模板）</button>
       </div>
-      <div id="emailDraft" class="email-draft hidden"></div>
+      <div id="emailMergeResultWrap" class="hidden">
+        <div class="email-result-head">
+          <span>生成的套磁信（可复制后粘贴到邮件正文）</span>
+          <button type="button" id="emailResultCopyBtn" class="email-copy">复制</button>
+        </div>
+        <div id="emailMergeResult" class="email-draft"></div>
+      </div>
       <div class="email-tips">
-        <strong>邮件礼仪提示</strong><br>
-        ① 主题写清「XX大学 XX 同学 自荐」；② 称呼用「X 教授/老师」；③ 正文 2-3 段、简洁；④ 附上简历 PDF；⑤ 别群发、别写错导师姓名；⑥ 通常 3-5 天没回复再礼貌跟进一次。
+        <strong>发送提示</strong><br>
+        ① 把上面两个 Word 文件作为附件，发到导师邮箱；② 主题写清「【考研自荐】姓名-本科院校-专业-初试分数」；③ 正文 3 段左右、300 字内，称呼用「尊敬的 X 教授/老师」；④ 别群发、别写错导师姓名；⑤ 3-5 天没回复再礼貌跟进；⑥ 工作日 9-11 点或 15-17 点发送。
       </div>
     </div>
   </div>
@@ -599,22 +665,63 @@
   // 点页面其他地方 → 关闭窗口
   document.addEventListener('click', () => themeMenu.classList.remove('open'));
 
-  // ===== 渲染历史列表（一条对话 = 一条） =====
+  // ===== 渲染历史列表（一条对话 = 一条；置顶在前，其余按时间倒序） =====
   function renderHistory() {
-    const list = conversations.slice().sort((a, b) => b.time - a.time);
-    historyList.innerHTML = list.map(c =>
-      '<div class="history-item' + (c.id === activeId ? ' active' : '') + '" data-id="' + c.id + '">' +
-        '<span class="item-title">' + c.title + '</span>' +
-        '<button class="item-del" title="删除">×</button>' +
-      '</div>'
-    ).join('');
+    const list = conversations.slice().sort((a, b) =>
+      ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || (b.time - a.time));
+    historyList.innerHTML = list.map(c => {
+      const t = String(c.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return '<div class="history-item' + (c.id === activeId ? ' active' : '') + (c.pinned ? ' pinned' : '') +
+        '" data-id="' + c.id + '">' +
+        (c.pinned ? '<span class="item-pin-tag">置顶</span>' : '') +
+        '<span class="item-title">' + t + '</span>' +
+        '<span class="item-actions">' +
+          '<button class="item-act item-rename" title="重命名">✎</button>' +
+          '<button class="item-act item-pin" title="' + (c.pinned ? '取消置顶' : '置顶') + '">' + (c.pinned ? '↓' : '↑') + '</button>' +
+          '<button class="item-act item-del" title="删除">×</button>' +
+        '</span>' +
+      '</div>';
+    }).join('');
   }
+
+  // 历史对话重命名（原地输入框，回车/失焦保存，Esc 取消）
+  function startRenameHistory(id) {
+    const el = historyList.querySelector('.history-item[data-id="' + id + '"]');
+    const c = conversations.find(x => x.id === id);
+    if (!el || !c) return;
+    const titleEl = el.querySelector('.item-title');
+    if (!titleEl) return;
+    const inp = document.createElement('input');
+    inp.className = 'item-edit';
+    inp.value = c.title || '';
+    titleEl.replaceWith(inp);
+    inp.focus();
+    inp.select();
+    let done = false;
+    const finish = save => {
+      if (done) return;
+      done = true;
+      if (save) {
+        const v = inp.value.trim();
+        if (v) { c.title = v; saveState(); }
+      }
+      renderHistory();
+    };
+    inp.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      else if (e.key === 'Escape') finish(false);
+    });
+    inp.addEventListener('click', e => e.stopPropagation());
+    inp.addEventListener('blur', () => finish(true));
+  }
+
   historyList.addEventListener('click', e => {
     const el = e.target.closest('.history-item');
     if (!el) return;
+    const id = Number(el.dataset.id);
     // 点了删除按钮：删掉这条对话
     if (e.target.closest('.item-del')) {
-      const id = Number(el.dataset.id);
       conversations = conversations.filter(c => c.id !== id);
       if (activeId === id) activeId = null;
       saveState();
@@ -622,8 +729,16 @@
       renderHistory();
       return;
     }
+    // 置顶 / 取消置顶
+    if (e.target.closest('.item-pin')) {
+      const c = conversations.find(x => x.id === id);
+      if (c) { c.pinned = !c.pinned; saveState(); renderHistory(); }
+      return;
+    }
+    // 重命名
+    if (e.target.closest('.item-rename')) { startRenameHistory(id); return; }
     // 否则：打开这条对话
-    activeId = Number(el.dataset.id);
+    activeId = id;
     saveState();
     renderChat();
     renderHistory();
@@ -695,7 +810,6 @@
             '<a href="' + s.url + '" target="_blank">查看主页 →</a>' +
             '<div class="tcard-acts">' +
               '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + s.name + '" title="收藏/取消收藏">' + (fav ? '★' : '☆') + '</button>' +
-              '<button class="tcard-act" data-email="' + s.name + '">写套磁信</button>' +
               '<label class="tcard-cmp"><input type="checkbox" class="cmp-check" data-name="' + s.name + '"> 对比</label>' +
             '</div>' +
           '</div>' +
@@ -988,40 +1102,148 @@
     renderChat();   // 同步更新卡片上的星标
   });
 
-  // ===== 套磁邮件 =====
+  // ===== 写套磁信：选学院 → 选导师 → 给出导师邮箱 + 上传简历/套磁信两份 Word =====
   const emailModal = document.getElementById('emailModal');
-  const emailDraft = document.getElementById('emailDraft');
-  let emailTarget = null;   // 当前要给哪位导师写信
+  const emailCollegeSel = document.getElementById('emailCollegeSel');
+  const emailTeacherSel = document.getElementById('emailTeacherSel');
+  const emailAddr = document.getElementById('emailAddr');
+  const emailAddrText = document.getElementById('emailAddrText');
+  const emailCopyBtn = document.getElementById('emailCopyBtn');
+  let emailTeachers = [];   // 当前学院下的导师列表
 
-  function openEmail(name) {
-    const t = teacherInfo[name] || { name };
-    emailTarget = t;
-    document.getElementById('emailTeacher').textContent =
-      '收件导师：' + t.name + (t.title ? '（' + t.title + '）' : '') + (t.direction ? '，方向：' + t.direction : '');
-    emailDraft.classList.add('hidden');
-    emailDraft.textContent = '';
-    emailModal.classList.remove('hidden');
+  function setEmailTarget(t) {
+    document.getElementById('emailTeacher').textContent = t
+      ? '收件导师：' + t.name + (t.title ? '（' + t.title + '）' : '') + (t.direction ? '，方向：' + t.direction : '')
+      : '';
+    if (t && t.email) {
+      emailAddr.classList.remove('hidden');
+      emailAddrText.textContent = t.email;
+      emailCopyBtn.textContent = '复制';
+    } else if (t) {
+      emailAddr.classList.remove('hidden');
+      emailAddrText.textContent = '该导师页面未提供邮箱，可点开导师主页查看联系方式';
+      emailCopyBtn.style.display = 'none';
+    } else {
+      emailAddr.classList.add('hidden');
+      emailAddrText.textContent = '';
+    }
+    if (t && t.email) emailCopyBtn.style.display = '';
+    // 换导师/换学院时清掉上次的 AI 生成结果
+    const rw = document.getElementById('emailMergeResultWrap');
+    if (rw) rw.classList.add('hidden');
   }
 
-  document.getElementById('emailGenBtn').addEventListener('click', async () => {
-    if (!emailTarget) return;
-    const body = {
-      name: emailTarget.name,
-      title: emailTarget.title || '',
-      direction: emailTarget.direction || '',
-      goal: document.getElementById('emailGoal').value,
-      school: document.getElementById('emailSchool').value,
-      major: document.getElementById('emailMajor').value,
-      interest: document.getElementById('emailInterest').value,
-      background: document.getElementById('emailBackground').value
-    };
-    emailDraft.classList.remove('hidden');
-    emailDraft.textContent = '生成中…';
+  async function loadEmailTeachers(college) {
+    emailTeachers = [];
+    emailTeacherSel.innerHTML = '<option value="">选择导师</option>';
+    refreshCustom(emailTeacherSel);
+    setEmailTarget(null);
+    if (!college) return;
     try {
-      const r = await fetch('/draft_email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await fetch('/directions?college=' + encodeURIComponent(college));
       const d = await r.json();
-      emailDraft.textContent = d.draft || '生成失败，请重试。';
-    } catch (e) { emailDraft.textContent = '请求失败：' + e.message; }
+      const list = (d.directions && d.directions[0] && d.directions[0].teachers) || [];
+      emailTeachers = list.slice().sort(byTitle);
+      emailTeacherSel.innerHTML = '<option value="">选择导师</option>' +
+        emailTeachers.map((t, i) => '<option value="' + i + '">' + t.name + (t.title ? '（' + t.title + '）' : '') + '</option>').join('');
+      refreshCustom(emailTeacherSel);
+    } catch (e) { /* 加载失败忽略 */ }
+  }
+
+  emailCollegeSel.addEventListener('change', e => loadEmailTeachers(e.target.value));
+  emailTeacherSel.addEventListener('change', e => {
+    const i = Number(e.target.value);
+    setEmailTarget(e.target.value !== '' && emailTeachers[i] ? emailTeachers[i] : null);
+  });
+
+  emailCopyBtn.addEventListener('click', () => {
+    const txt = emailAddrText.textContent || '';
+    if (!txt || !txt.includes('@')) return;
+    const done = () => { emailCopyBtn.textContent = '已复制 ✓'; setTimeout(() => { emailCopyBtn.textContent = '复制'; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+    } else { fallbackCopy(txt, done); }
+  });
+  function fallbackCopy(txt, done) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // 上传两份 Word：校验格式、显示文件名，并记住文件对象（供 AI 合并用）
+  let resumeObj = null, templateObj = null;
+  function bindWordUpload(inputId, nameId, setFile) {
+    const inp = document.getElementById(inputId);
+    const nm = document.getElementById(nameId);
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0];
+      setFile(null);
+      if (!f) { nm.textContent = '未选择文件'; return; }
+      if (!/\.(doc|docx)$/i.test(f.name)) {
+        nm.textContent = '只支持 .doc / .docx 文件';
+        inp.value = '';
+        return;
+      }
+      nm.textContent = f.name;
+      setFile(f);
+    });
+  }
+  bindWordUpload('resumeFile', 'resumeName', f => { resumeObj = f; });
+  bindWordUpload('templateFile', 'templateName', f => { templateObj = f; });
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const s = String(r.result || '');
+        resolve(s.includes(',') ? s.split(',')[1] : s);
+      };
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  // 上传的两份 Word 合并 → AI 生成最终套磁信
+  document.getElementById('emailMergeBtn').addEventListener('click', async () => {
+    const wrap = document.getElementById('emailMergeResultWrap');
+    const out = document.getElementById('emailMergeResult');
+    wrap.classList.remove('hidden');
+    if (!emailTarget) { out.textContent = '请先选择学院和导师'; return; }
+    if (!resumeObj || !templateObj) { out.textContent = '请先上传「个人简历」和「套磁信模板」两份 Word 文件'; return; }
+    if (!/\.docx$/i.test(resumeObj.name) || !/\.docx$/i.test(templateObj.name)) {
+      out.textContent = 'AI 合并只支持 .docx 格式（旧版 .doc 请先用 Word 另存为 .docx）';
+      return;
+    }
+    out.textContent = 'AI 生成中…（约 10 秒）';
+    try {
+      const [rb, tb] = await Promise.all([fileToBase64(resumeObj), fileToBase64(templateObj)]);
+      const r = await fetch('/merge_email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: emailTarget.name, title: emailTarget.title || '',
+          direction: emailTarget.direction || '', email: emailTarget.email || '',
+          resume_b64: rb, template_b64: tb
+        })
+      });
+      const d = await r.json();
+      out.textContent = d.error ? d.error : (d.draft || '生成失败，请重试');
+    } catch (e) { out.textContent = '请求失败：' + e.message; }
+  });
+  document.getElementById('emailResultCopyBtn').addEventListener('click', () => {
+    const txt = document.getElementById('emailMergeResult').textContent || '';
+    if (!txt) return;
+    const btnEl = document.getElementById('emailResultCopyBtn');
+    const done = () => { btnEl.textContent = '已复制 ✓'; setTimeout(() => { btnEl.textContent = '复制'; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+    } else { fallbackCopy(txt, done); }
+  });
+
+  document.getElementById('emailMenuBtn').addEventListener('click', () => {
+    emailModal.classList.remove('hidden');
   });
 
   // 弹窗关闭（带 data-close 的 × 按钮） + 点空白处关闭
@@ -1032,7 +1254,7 @@
     m.addEventListener('click', e => { if (e.target === e.currentTarget) m.classList.add('hidden'); });
   });
 
-  // ===== 事件委托：收藏星标 / 写套磁信 / 反馈按钮 =====
+  // ===== 事件委托：收藏星标 =====
   document.addEventListener('click', e => {
     // 收藏 / 取消收藏
     const favBtn = e.target.closest('[data-fav]');
@@ -1045,9 +1267,6 @@
       favBtn.textContent = on ? '★' : '☆';
       return;
     }
-    // 写套磁信
-    const emailBtn = e.target.closest('[data-email]');
-    if (emailBtn) { openEmail(emailBtn.dataset.email); return; }
   });
 
   // ===== 左侧栏拖动伸缩 =====
@@ -1132,23 +1351,48 @@
     }
     sel._refreshCustom = refresh;
 
+    function onScroll(e) {
+      if (menu.contains(e.target)) return;   // 菜单自己滚动时不关
+      closeMenu();
+    }
+
     function closeMenu() {
+      if (!wrap.classList.contains('open')) return;
       wrap.classList.remove('open');
       menu.classList.add('hidden');
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', closeMenu);
+    }
+
+    function openMenu() {
+      // 菜单挂到 body 上用 fixed 定位：避免在弹窗（overflow: auto）里被裁剪、显示不全
+      document.body.appendChild(menu);
+      menu.classList.remove('hidden');
+      menu.style.position = 'fixed';
+      const r = btn.getBoundingClientRect();
+      menu.style.left = r.left + 'px';
+      menu.style.width = r.width + 'px';
+      const menuH = menu.offsetHeight;
+      const spaceBelow = window.innerHeight - r.bottom;
+      if (spaceBelow < menuH + 8 && r.top > menuH + 8) {
+        // 下方放不下且上方放得下 → 向上弹出
+        menu.style.top = 'auto';
+        menu.style.bottom = (window.innerHeight - r.top + 6) + 'px';
+      } else {
+        menu.style.bottom = 'auto';
+        menu.style.top = (r.bottom + 6) + 'px';
+      }
+      wrap.classList.add('open');
+      window.addEventListener('scroll', onScroll, true);
+      window.addEventListener('resize', closeMenu);
     }
 
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      document.querySelectorAll('.cselect.open').forEach(w => {
-        if (w !== wrap) {
-          w.classList.remove('open');
-          const m = w.querySelector('.cselect-menu');
-          if (m) m.classList.add('hidden');
-        }
-      });
-      const open = !wrap.classList.contains('open');
-      wrap.classList.toggle('open', open);
-      menu.classList.toggle('hidden', !open);
+      // 关掉其它已打开的下拉
+      document.querySelectorAll('.cselect.open').forEach(w => { if (w !== wrap) w.classList.remove('open'); });
+      document.querySelectorAll('.cselect-menu').forEach(m => { if (m !== menu) m.classList.add('hidden'); });
+      if (wrap.classList.contains('open')) closeMenu(); else openMenu();
     });
     menu.addEventListener('click', e => {
       const opt = e.target.closest('.cselect-opt');
@@ -1174,6 +1418,13 @@
     refreshCustom(collegeSelect);
     const recCollege = document.getElementById('recCollege');
     if (recCollege) { recCollege.innerHTML = opts; refreshCustom(recCollege); }
+    // 写套磁信弹窗里的「选择学院」下拉（默认项文字不同）
+    const eCol = document.getElementById('emailCollegeSel');
+    if (eCol) {
+      eCol.innerHTML = '<option value="">选择学院</option>' +
+        cols.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
+      refreshCustom(eCol);
+    }
   }
 
   async function loadColleges() {
@@ -1202,7 +1453,8 @@
   upgradeSelect(collegeSelect);
   upgradeSelect(document.getElementById('recCollege'));
   upgradeSelect(document.getElementById('recGoal'));
-  upgradeSelect(document.getElementById('emailGoal'));
+  upgradeSelect(document.getElementById('emailCollegeSel'));
+  upgradeSelect(document.getElementById('emailTeacherSel'));
   loadState();
   loadFavs();
   loadColleges();
