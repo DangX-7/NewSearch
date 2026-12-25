@@ -83,6 +83,7 @@
 - 侧栏「最近」历史增强：每条对话 hover 显示 ✎重命名 / ↑置顶(↓取消) / ×删除；重命名是原地输入框（Enter/失焦保存、Esc 取消），标题做 HTML 转义；置顶对话排最前并带「置顶」小标签（存 localStorage 的 `pinned` 字段）。
 - 套磁信生成失败的 debug：email 模块重写时漏了 `emailTarget` 声明/赋值导致点击「AI 生成套磁信」空白，已补回 `let emailTarget = null;` 和 `emailTarget = t;`；`rag.merge_email_draft` 提示词改为更自然（temperature 0.7）。
 - 前端拆分：`frontend/index.html` 拆为 `index.html`（HTML 结构）+ `style.css`（原 `<style>` 内容）+ `app.js`（原 `<script>` 内容），`main.py` 新增 `/style.css`、`/app.js` 两个 FileResponse 接口；功能不变，GitHub 语言统计可显示 HTML/CSS/JavaScript/Python 四种。
+- 准备线上部署（GitHub Pages 前端 + Render 后端）：前端资源引用改成相对路径（适配 Pages 的 `/NewSearch/` 子路径）；新增 `frontend/config.js`（`window.API_BASE`，本地留空走同源，线上填 Render 后端地址），`app.js` 里 6 处 `fetch` 前统一加 `API_BASE`；`main.py` 加 `/config.js` 路由；`rag.py` 给 `DEEPSEEK_BASE_URL`/`DEEPSEEK_MODEL` 加默认值（云端只需配 `DEEPSEEK_API_KEY`）；新增 `render.yaml`（Render Blueprint：构建时装依赖 + `save_db.py` 建库，启动 uvicorn）；新增 `.github/workflows/pages.yml`（push 时把 `frontend/` 发布到 GitHub Pages）。待用户在 Render 部署后把后端地址填进 `config.js`。
 
 ---
 

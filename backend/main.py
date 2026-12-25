@@ -120,6 +120,12 @@ def app_js():
     return FileResponse("frontend/app.js", media_type="application/javascript")
 
 
+@app.get("/config.js")
+def config_js():
+    """返回前端配置（后端地址 API_BASE）。"""
+    return FileResponse("frontend/config.js", media_type="application/javascript")
+
+
 @app.get("/colleges")
 def colleges():
     """返回学校/学院列表（读 data/colleges.json），供前端做选择器。"""

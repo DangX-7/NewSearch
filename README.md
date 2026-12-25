@@ -52,6 +52,14 @@
 
 5. 打开浏览器访问 <http://127.0.0.1:8000>
 
+## 在线部署（GitHub Pages + Render）
+
+GitHub Pages 只能托管静态网页，Python 后端需要另放到云平台（这里用免费的 Render）：
+
+1. **后端（Render）**：Render 控制台 → New + → Blueprint → 选择本仓库 → 按 `render.yaml` 提示填入 `DEEPSEEK_API_KEY` → Apply，部署完成后得到一个 `https://xxx.onrender.com` 地址（免费版 15 分钟无访问会休眠，首次访问要等约 1 分钟唤醒）。
+2. **前端（GitHub Pages）**：仓库 Settings → Pages → Source 选 **GitHub Actions**；之后推送到 `master` 会由 `.github/workflows/pages.yml` 自动把 `frontend/` 发布到 GitHub Pages。
+3. **连接前后端**：把 `frontend/config.js` 里的 `window.API_BASE` 改成 Render 的后端地址（本地开发留空即可），再推送一次。
+
 ## 目录结构
 
 ```

@@ -1,3 +1,7 @@
+  // 后端地址：来自 config.js 的 window.API_BASE
+  // 本地为空（同源）；GitHub Pages 线上指向云平台后端地址
+  const API_BASE = (window.API_BASE || '').replace(/\/+$/, '');
+
   const chat = document.getElementById('chat');
   const welcome = document.getElementById('welcome');
   const messages = document.getElementById('messages');
@@ -306,7 +310,7 @@
     btn.disabled = true;
 
     try {
-      const resp = await fetch('/ask', {
+      const resp = await fetch(API_BASE + '/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question, history, college: collegeSelect.value })
@@ -441,7 +445,7 @@
     if (!dirCollege || !colleges.some(c => c.name === dirCollege)) {
       dirCollege = collegeSelect.value || (colleges[0] ? colleges[0].name : '');
     }
-    const r = await fetch('/directions?college=' + encodeURIComponent(dirCollege));
+    const r = await fetch(API_BASE + '/directions?college=' + encodeURIComponent(dirCollege));
     const d = await r.json();
     dirList = d.directions;
 
@@ -469,7 +473,7 @@
       goal: document.getElementById('recGoal').value,
       college: document.getElementById('recCollege').value
     };
-    const r = await fetch('/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch(API_BASE + '/recommend', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json();
     const el = document.getElementById('recResult');
     if (!d.recommendations.length) { el.innerHTML = '未找到匹配的导师'; return; }
@@ -565,7 +569,7 @@
     setEmailTarget(null);
     if (!college) return;
     try {
-      const r = await fetch('/directions?college=' + encodeURIComponent(college));
+      const r = await fetch(API_BASE + '/directions?college=' + encodeURIComponent(college));
       const d = await r.json();
       const list = (d.directions && d.directions[0] && d.directions[0].teachers) || [];
       emailTeachers = list.slice().sort(byTitle);
@@ -644,7 +648,7 @@
     out.textContent = 'AI 生成中…（约 10 秒）';
     try {
       const [rb, tb] = await Promise.all([fileToBase64(resumeObj), fileToBase64(templateObj)]);
-      const r = await fetch('/merge_email', {
+      const r = await fetch(API_BASE + '/merge_email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -854,7 +858,7 @@
 
   async function loadColleges() {
     try {
-      const r = await fetch('/colleges');
+      const r = await fetch(API_BASE + '/colleges');
       const d = await r.json();
       schoolList = d.schools || [];
       schoolSelect.innerHTML = schoolList.map((s, i) => '<option value="' + i + '">' + s.name + '</option>').join('');

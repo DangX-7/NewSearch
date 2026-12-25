@@ -1,0 +1,18 @@
+# Render.com 部署配置（Blueprint）
+# 作用：把 FastAPI 后端发布成云服务，GitHub Pages 上的前端就能调用它。
+# 用法：Render 控制台 → New + → Blueprint → 选择本仓库 → 填 DEEPSEEK_API_KEY → Apply
+services:
+  - type: web
+    name: newsearch-api
+    runtime: python
+    plan: free
+    # 构建时装依赖，并把爬好的 JSON 数据导入 SQLite（数据库文件不提交到仓库）
+    buildCommand: pip install -r requirements.txt && python crawler/save_db.py
+    # 云平台会通过 $PORT 告诉我们该监听哪个端口，必须监听 0.0.0.0
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      # 在 Render 控制台里手动填写这个密钥，不会写进仓库
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.11.9"

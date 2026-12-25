@@ -31,9 +31,10 @@ load_dotenv(override=True)
 
 client = OpenAI(
     api_key=os.getenv("DEEPSEEK_API_KEY"),
-    base_url=os.getenv("DEEPSEEK_BASE_URL"),
+    # 云端部署时可以不配这两个变量，用默认值（DeepSeek 官方地址和默认模型）
+    base_url=os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com",
 )
-MODEL = os.getenv("DEEPSEEK_MODEL")
+MODEL = os.getenv("DEEPSEEK_MODEL") or "deepseek-chat"
 
 # 系统提示词：既支持多轮对话（结合上下文），又严格约束"不编造、标注来源"
 SYSTEM_PROMPT = (

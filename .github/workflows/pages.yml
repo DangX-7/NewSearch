@@ -1,0 +1,46 @@
+# 把 frontend/ 目录发布到 GitHub Pages（免费静态托管）
+# 触发：push 到 master 且改了 frontend/ 里的文件，或在 Actions 页面手动运行
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# GitHub Pages 部署需要的权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一次部署，新的推送不排队、直接替换
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true   # 如果仓库还没开启 Pages，自动开启
+
+      - name: 打包 frontend 目录
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend
+
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
